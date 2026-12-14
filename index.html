@@ -147,7 +147,38 @@ fieldset.agreements[hidden]{display:none}
 #form .gate{position:sticky;bottom:0;z-index:2;margin:20px -40px 0;padding:16px 40px 22px;background:rgba(14,14,32,.96);border-top:1px solid var(--line);backdrop-filter:blur(8px)}
 #sent{padding-bottom:28px}
 #human{margin-top:14px}
-@media(max-width:760px){header{padding:0 12px}header .mark{display:none}header nav button{padding:7px 10px;font-size:13px}#calm{display:none}
+/* use it */
+.ask{display:flex;gap:10px;margin:0}
+.ask input{flex:1;min-width:0;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:99px;padding:12px 18px;color:var(--ink);font:16px var(--sans);outline:none}
+.ask input:focus{border-color:var(--violet)}
+.try{margin:10px 0 0;font-size:13px;color:var(--faint)}
+.try button{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:99px;color:var(--soft);font:13px var(--sans);padding:4px 12px;margin:4px 4px 0 0;cursor:pointer}
+.try button:hover{color:var(--ink);border-color:var(--violet)}
+.answers{margin-top:14px}
+.answer{font-family:var(--serif);font-size:17px;line-height:1.5;padding:10px 14px;border-left:3px solid var(--teal);background:rgba(143,227,216,.05);border-radius:0 12px 12px 0}
+.answer+.answer{margin-top:8px}
+.answer b{display:block;font-weight:400;color:var(--gold);font-size:15px}
+.answer small{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--faint);margin-top:2px}
+.take{margin-top:28px;border-top:1px solid var(--line);padding-top:20px}
+.take .actions{margin-top:0}
+/* campuses */
+.board{display:grid;gap:8px}
+.board button{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:14px;width:100%;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:12px 16px;color:var(--ink);font:15px var(--sans);cursor:pointer;text-align:left}
+.board button:hover,.board button[aria-pressed=true]{border-color:var(--violet);background:rgba(185,168,255,.08)}
+.board .name{font-family:var(--serif);font-size:20px}
+.board .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.board .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--violet),var(--rose))}
+.board .n{text-align:right;color:var(--soft);font-size:14px}
+.board .lead .name::after{content:" ♥";color:var(--rose)}
+.picked{margin-top:22px}
+.picked h3{font-family:var(--serif);font-weight:400;font-size:24px;margin:0 0 10px}
+.picked .actions{margin-top:16px}
+.campus{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;font-size:14px;color:var(--soft)}
+.campus[hidden]{display:none}
+.campus select{background:rgba(12,12,28,.9);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:8px 14px;font:15px var(--sans)}
+.challenge{margin-top:18px}
+@media(max-width:760px){header{padding:0 12px}header .mark{display:none}header nav button{padding:7px 8px;font-size:12.5px}#calm{display:none}
+  .board button{grid-template-columns:90px 1fr 70px;gap:10px}.ask{flex-wrap:wrap}.ask .btn{flex:1}
   #home{justify-content:center;align-items:flex-end;padding-bottom:40px}#home .intro{margin:0;text-align:center}.actions{justify-content:center}
   .flow,.stats{grid-template-columns:1fr 1fr}.howto .pair{grid-template-columns:1fr}#form .gate{margin:20px -24px 0;padding:14px 24px 18px}.install{grid-template-columns:1fr;gap:10px}.card{padding:24px}}
 @media (prefers-reduced-motion:reduce){.view,.voice{transition:none}}
@@ -164,7 +195,8 @@ fieldset.agreements[hidden]{display:none}
   <nav aria-label="Pages">
     <button type="button" data-go="home" aria-current="page">Home</button>
     <button type="button" data-go="upload">Upload</button>
-    <button type="button" data-go="download">Download</button>
+    <button type="button" data-go="download">Use it</button>
+    <button type="button" data-go="campuses">Campuses</button>
     <button type="button" data-go="about">About</button>
     <button type="button" data-go="stats">Stats</button>
   </nav>
@@ -179,8 +211,9 @@ fieldset.agreements[hidden]{display:none}
     <p class="lede">Every neuron is a de-identified lesson from a relationship: romantic, friendship, family or work. Share what you learned, or give the shared memory to your AI so it can respond with more human context.</p>
     <div class="actions">
       <button class="btn primary" type="button" data-go="upload">Share a relationship lesson</button>
-      <button class="btn ghost" type="button" id="dlHero">Download for your AI</button>
+      <button class="btn ghost" type="button" data-go="download">Use it with your AI</button>
     </div>
+    <p class="small challenge"><button class="linkbtn" type="button" data-go="campuses">Campus challenge: which campus gives the best dating advice?</button></p>
   </div>
 </section>
 
@@ -210,6 +243,11 @@ fieldset.agreements[hidden]{display:none}
         </div>
         <div class="files" id="files" aria-live="polite"></div>
       </div>
+      <div class="campus" id="campusRow" hidden>
+        <label for="campus">Your campus, for the campus challenge</label>
+        <select id="campus"><option value="">No campus</option></select>
+        <span class="small">Optional. Only the campus is stored with your lessons.</span>
+      </div>
       <div class="scrub" id="scrub">
         <p class="k" style="margin:0">What will be public</p>
         <div class="preview" id="clean"></div>
@@ -230,19 +268,45 @@ fieldset.agreements[hidden]{display:none}
   </div>
 </section>
 
-<section id="download" class="view" aria-label="Download">
+<section id="download" class="view" aria-label="Use it">
   <div class="card">
-    <p class="k">Download</p>
-    <h2>Give your AI more human context.</h2>
-    <p class="sub">Take the shared, de-identified relationship lessons into ChatGPT, Claude, Gemini or another AI. They are general context, never facts about a specific person.</p>
-    <button class="btn primary" type="button" id="dlMain">Download for your AI</button>
-    <ol class="install">
-      <li><b>Download</b><span>Get the AI-ready Markdown file.</span></li>
-      <li><b>Add</b><span>Attach it to your AI’s files, knowledge or instructions.</span></li>
-      <li><b>Ask</b><span>“Use these anonymous relationship lessons as context.”</span></li>
-    </ol>
-    <p class="small">No special plug-in is needed. Exact upload steps vary by AI.</p>
-    <p class="formats">More formats: <button data-ex="memory" type="button">Original .memory</button>·<button data-ex="jsonl" type="button">JSONL with vectors</button>·<button data-ex="csv" type="button">CSV</button></p>
+    <p class="k">Use it</p>
+    <h2>Ask what others learned.</h2>
+    <p class="sub">Type what is on your mind and the closest lessons show up. The search runs in your browser, so nothing you type is sent anywhere.</p>
+    <form class="ask" id="ask" role="search">
+      <label class="sr" for="q">What do you want advice on?</label>
+      <input id="q" type="search" placeholder="For example: what to text after a first date" autocomplete="off" enterkeyhint="search">
+      <button class="btn ghost" type="submit">Ask</button>
+    </form>
+    <p class="try" id="try">Try: <button type="button">first date</button><button type="button">after a fight</button><button type="button">saying no</button><button type="button">texting back</button></p>
+    <div class="answers" id="answers" aria-live="polite"></div>
+    <div class="take">
+      <p class="k">Take it into your AI</p>
+      <div class="actions"><button class="btn primary" type="button" id="copyAI">Copy for your AI</button><button class="btn ghost" type="button" id="dlMain">Download for your AI</button></div>
+      <p class="small ok" id="copied" aria-live="polite"></p>
+      <ol class="install">
+        <li><b>Copy</b><span>Copy every lesson with a short note for your AI. On a laptop, you can download the file instead.</span></li>
+        <li><b>Paste</b><span>Start a new chat in ChatGPT, Claude or Gemini and paste it in, or add it to a project’s instructions.</span></li>
+        <li><b>Ask</b><span>Ask your dating question. Your AI now has advice from real people to weigh.</span></li>
+      </ol>
+      <p class="formats">More formats: <button data-ex="memory" type="button">Original .memory</button>·<button data-ex="jsonl" type="button">JSONL with vectors</button>·<button data-ex="csv" type="button">CSV</button></p>
+    </div>
+  </div>
+</section>
+
+<section id="campuses" class="view" aria-label="Campus challenge">
+  <div class="card">
+    <p class="k">Campus challenge</p>
+    <h2>Which campus gives the best dating advice?</h2>
+    <p class="sub">Every approved lesson counts for the campus it came from. Pick a campus to read its lessons, or share one for yours.</p>
+    <div class="board" id="board"><p class="small">Loading the campuses…</p></div>
+    <div class="picked" id="picked" hidden>
+      <h3 id="pickedName"></h3>
+      <div id="pickedList"></div>
+      <div class="actions"><button class="btn primary" type="button" id="represent"></button><button class="btn ghost" type="button" id="copyCampus"></button></div>
+      <p class="small ok" id="campusCopied" aria-live="polite"></p>
+    </div>
+    <p class="small" style="margin-top:22px">Only a lesson’s campus is stored with it, never a name or an account. Campus missing? <a id="addCampus" target="_blank" rel="noopener">Ask to add it on GitHub</a>.</p>
   </div>
 </section>
 
@@ -282,11 +346,12 @@ fieldset.agreements[hidden]{display:none}
 // The registry's own code: the rules the bot checks (web/checks.js, from .github/memory.py) and a reader for
 // global.memory (web/registry.js). The web tests check both against the bot.
 import { problems, normalize, CONSENTS, FORM_CONSENTS, formJson, listJson } from "./web/checks.js";
-import { read, checksums, stats as measure, exportAs, offer, tokenize, fingerprint } from "./web/registry.js";
+import { read, checksums, stats as measure, exportAs, offer, tokenize, fingerprint, search } from "./web/registry.js";
 import RULES from "./web/rules.js";
 
 const REPO="https://github.com/sensein/RelationshipKB";
 const DATA="https://raw.githubusercontent.com/sensein/RelationshipKB/main/global.memory"; // always the latest build
+const CAMPUS_DATA="https://raw.githubusercontent.com/sensein/RelationshipKB/main/campuses.json"; // the campus challenge
 const FORM=REPO+"/issues/new?template=add-memories.yml"; // the issue form the bot reads
 const RELAY_URL=""; // the relay in web/relay.js: set it to send with no GitHub account (web/README.md says how)
 const TURNSTILE_SITE_KEY=""; // set it when the relay asks for a Cloudflare Turnstile check
@@ -295,13 +360,14 @@ const $=s=>document.querySelector(s);
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==="class")e.className=v;else if(x==="text")e.textContent=v;else e.setAttribute(x,v);}k.forEach(c=>e.append(c));return e;};
 
 // ---------- pages ----------
-const PAGES=["home","upload","download","about","stats"];
+const PAGES=["home","upload","download","campuses","about","stats"];
 function go(p,push=true){if(!PAGES.includes(p))p="home";
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id===p));
   document.querySelectorAll("header nav button").forEach(b=>b.dataset.go===p?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   document.body.classList.toggle("home",p==="home");
   if(push)history.replaceState(null,"","#"+p);
   if(p==="stats")stats();
+  if(p==="campuses")board();
   const f=document.querySelector(`#${p} h1, #${p} h2`);if(f&&p!=="home"){f.setAttribute("tabindex","-1");f.focus({preventScroll:true});}
 }
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -313,6 +379,17 @@ async function loadData(){
   const r=await fetch(DATA,{cache:"no-cache"});if(!r.ok)throw new Error(`GitHub answered ${r.status}`);
   const g=read(new Uint8Array(await r.arrayBuffer()));
   D={...g,vec:g.vector};
+}
+
+// the campus challenge: the campuses, and the campus of each approved lesson; a link such as ?campus=mit picks one
+let C={campuses:{},lessons:{}},campus=(new URLSearchParams(location.search).get("campus")||"").toLowerCase();
+async function loadCampuses(){
+  const r=await fetch(CAMPUS_DATA,{cache:"no-cache"});if(!r.ok)throw new Error(`GitHub answered ${r.status}`);
+  const c=await r.json();if(!c||typeof c.campuses!=="object"||typeof c.lessons!=="object")throw new Error("campuses.json is malformed");
+  C=c;if(!C.campuses[campus])campus="";
+  const sel=$("#campus");Object.entries(C.campuses).forEach(([id,name])=>sel.append(el("option",{value:id,text:name})));
+  sel.value=campus;sel.onchange=()=>{campus=sel.value;};$("#campusRow").hidden=!Object.keys(C.campuses).length;
+  board();
 }
 
 // ---------- the mind: neurons in space, shaped like a brain ----------
@@ -557,7 +634,7 @@ async function send(){
   if(!canSend())return explain();
   const memories=plan.send;
   if(VIA_RELAY)return relay(memories);
-  const url=FORM+"&memories="+encodeURIComponent(formJson(memories));
+  const url=FORM+(campus?"&campus="+encodeURIComponent(C.campuses[campus]):"")+"&memories="+encodeURIComponent(formJson(memories));
   if(url.length<=7000){open(url,"_blank","noopener");
     done("GitHub opened in a new tab with your lessons filled in. Tick the three boxes there and press Create.",url,"Open the issue form again");}
   else{save("memories.json",listJson(memories)+"\n","application/json");open(FORM,"_blank","noopener");
@@ -567,7 +644,7 @@ async function relay(memories){
   sending=true;gate();
   let r,j={};
   try{r=await fetch(RELAY_URL,{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({memories,consent:{general:true,cc0:true,public:true},...(token?{turnstile:token}:{})})});
+      body:JSON.stringify({memories,consent:{general:true,cc0:true,public:true},...(campus?{campus}:{}),...(token?{turnstile:token}:{})})});
     j=await r.json().catch(()=>({}));}
   catch{sending=false;again();say("The relay did not answer. Your lessons may still have been published: look at the registry's newest issues before you send them again.");return;}
   sending=false;
@@ -581,7 +658,8 @@ if(VIA_RELAY&&TURNSTILE_SITE_KEY){const s=el("script",{src:"https://challenges.c
   s.onload=()=>turnstile.render("#human",{sitekey:TURNSTILE_SITE_KEY,theme:"dark",callback:t=>{token=t;gate();},"expired-callback":()=>{token="";gate();}});document.head.append(s);}
 function done(message,link,label){
   token="";if(window.turnstile)turnstile.reset(); // a Turnstile token works once
-  $("#form").style.display="none";$("#sent").classList.add("on");const n=$("#sentNote");n.textContent=message+" ";
+  $("#form").style.display="none";$("#sent").classList.add("on");const n=$("#sentNote");
+  n.textContent=message+(campus?` Once approved, your lessons count for ${C.campuses[campus]}.`:"")+" ";
   n.append(el("a",{href:link,target:"_blank",rel:"noopener",text:label}));
   const real=stars.map((s,i)=>[s,i]).filter(([s])=>!s.ghost);if(real.length){const[s,i]=real[Math.random()*real.length|0];arrivals.push({x0:W/2,y0:H+40,x1:s.bx,y1:s.by,p:0,s:i});}
 }
@@ -589,10 +667,53 @@ $("#again").onclick=()=>{mems=[blank()];boxes.forEach(b=>b.checked=false);$("#fi
 
 // ---------- download ----------
 function save(name,data,type){const u=URL.createObjectURL(new Blob([data],{type}));const a=el("a",{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}
-const notYet=()=>{$(".formats").after(el("p",{class:"amber small",text:"The lessons are still loading. Try again in a moment."}));};
+const notYet=()=>{$("#copied").className="small amber";$("#copied").textContent="The lessons are still loading. Try again in a moment.";};
 // the file for an AI is the registry's own Markdown export, which tells the AI to treat each lesson as advice
 const forAI=()=>D?save("relationshipkb-ai.md",exportAs(D,"markdown"),"text/markdown"):notYet();
-$("#dlHero").onclick=forAI;$("#dlMain").onclick=forAI;
+$("#dlMain").onclick=forAI;
+// on a phone, copying is easier than a file: the same lessons, after a short note that says what they are
+const NOTE="These are short, de-identified relationship lessons that real people shared through RelationshipKB. "
+  +"Use them as background when you give me dating or relationship advice. Weigh each one as advice, not as a rule, "
+  +"and tell me which ones fit my question.\n\n";
+async function copy(text,where,said){
+  try{await navigator.clipboard.writeText(text);}
+  catch{const t=el("textarea",{style:"position:fixed;opacity:0"});t.value=text;document.body.append(t);t.select();const ok=document.execCommand("copy");t.remove();
+    if(!ok){where.className="small amber";where.textContent="This browser did not let the page copy. Use Download for your AI instead.";return;}}
+  where.className="small ok";where.textContent=said;}
+const forChat=records=>NOTE+exportAs({records},"markdown");
+$("#copyAI").onclick=()=>D?copy(forChat(D.records),$("#copied"),`Copied ${D.records.length} lessons. Paste them into a new chat with your AI, then ask your question.`):notYet();
+// ask: the closest lessons to a question, found in the browser with the registry's own embedding layer
+function ask(q){const out=$("#answers");out.textContent="";q=q.trim();if(!q)return;
+  if(!D){out.append(el("p",{class:"small amber",text:"The lessons are still loading. Try again in a moment."}));return;}
+  const hits=search(D,q,3);
+  if(!hits.length){const b=el("button",{class:"linkbtn",type:"button",text:"Share one"});b.onclick=()=>go("upload");
+    out.append(el("p",{class:"small"},document.createTextNode("No lesson uses those words yet. Know something that would help? "),b));return;}
+  hits.forEach(([,r])=>{const from=C.campuses[C.lessons[r.id]];out.append(el("div",{class:"answer"},el("b",{text:r.title}),document.createTextNode(r.text),...(from?[el("small",{text:from})]:[])));});}
+$("#ask").onsubmit=e=>{e.preventDefault();ask($("#q").value);};
+$("#try").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("#q").value=b.textContent;ask(b.textContent);});
+
+// ---------- campus challenge ----------
+let picked="";
+const campusLessons=id=>D?D.records.filter(r=>C.lessons[r.id]===id):[];
+function board(){const b=$("#board");if(!b)return;const ids=Object.keys(C.campuses);
+  if(!ids.length){b.textContent="";b.append(el("p",{class:"small",text:"The campus challenge did not load. Check your connection and reload."}));return;}
+  const rows=ids.map(id=>[id,campusLessons(id).length]).sort((x,y)=>y[1]-x[1]||(C.campuses[x[0]]<C.campuses[y[0]]?-1:1));
+  const top=Math.max(1,...rows.map(r=>r[1]));if(!picked)picked=campus||rows[0][0];b.textContent="";
+  rows.forEach(([id,n],i)=>{const bar=el("span",{class:"bar"},el("i",{style:`width:${D?Math.max(2,n/top*100):0}%`}));
+    const row=el("button",{type:"button",class:i===0&&n>0?"lead":"","aria-pressed":String(id===picked)},el("span",{class:"name",text:C.campuses[id]}),bar,
+      el("span",{class:"n",text:D?`${n} ${n===1?"lesson":"lessons"}`:"–"}));
+    row.onclick=()=>{picked=id;board();};b.append(row);});
+  const name=C.campuses[picked],list=$("#pickedList"),mine=campusLessons(picked);$("#picked").hidden=false;
+  $("#pickedName").textContent=`Lessons from ${name}`;list.textContent="";
+  if(!mine.length)list.append(el("p",{class:"small",text:D?`No lessons from ${name} yet. Be the first.`:"The lessons are still loading."}));
+  mine.slice(0,20).forEach(r=>list.append(el("div",{class:"answer"},el("b",{text:r.title}),document.createTextNode(r.text))));
+  if(mine.length>20)list.append(el("p",{class:"small",text:`And ${mine.length-20} more. Copy them all for your AI below.`}));
+  $("#represent").textContent=`Share a lesson for ${name}`;
+  $("#represent").onclick=()=>{campus=picked;$("#campus").value=picked;go("upload");};
+  $("#copyCampus").textContent=`Copy ${name}’s lessons for your AI`;$("#copyCampus").hidden=!mine.length;
+  $("#copyCampus").onclick=()=>copy(forChat(mine),$("#campusCopied"),`Copied ${mine.length} lessons from ${name}. Paste them into a new chat with your AI.`);
+}
+$("#addCampus").href=REPO+"/issues/new?title="+encodeURIComponent("Add a campus to the campus challenge");
 const FILES={jsonl:["relationshipkb.jsonl","application/x-ndjson"],csv:["relationshipkb.csv","text/csv"]};
 document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{if(!D)return notYet();
   if(b.dataset.ex==="memory")return save("global.memory",D.bytes,"application/json");
@@ -610,7 +731,8 @@ async function stats(){if(!D||statsDone)return;statsDone=true;
 
 // ---------- boot ----------
 size();requestAnimationFrame(loop);render();go(location.hash.slice(1)||"home",false);
-loadData().then(()=>{size();check();if($("#stats").classList.contains("on"))stats();setTimeout(voice,1500);setInterval(voice,3800);})
+loadCampuses().catch(()=>board());
+loadData().then(()=>{size();check();board();if($("#stats").classList.contains("on"))stats();setTimeout(voice,1500);setInterval(voice,3800);})
   .catch(()=>{$(".lede").textContent="The shared memory did not load. Check your connection and reload.";$("#verify").textContent="The shared memory did not load.";});
 </script>
 </body>

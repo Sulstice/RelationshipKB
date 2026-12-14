@@ -29,7 +29,28 @@ export function read(bytes) {
   const space = JSON.parse(members.space_json)
   const raw = base64(members.vectors_f32le), vectors = float32(raw), k = space.k
   if (vectors.length !== records.length * k) throw new Error("its vectors do not fit its memories")
-  return { bytes, members, records, k, vocab: space.vocab, raw, vectors, vector: i => vectors.subarray(i * k, (i + 1) * k) }
+  const idf = float32(base64(space.idf)), basis = float32(base64(space.basis)), column = new Map(space.vocab.map((w, j) => [w, j]))
+  if (idf.length !== space.vocab.length || basis.length !== k * space.vocab.length) throw new Error("its embedding layer does not fit together")
+  return { bytes, members, records, k, vocab: space.vocab, raw, vectors, vector: i => vectors.subarray(i * k, (i + 1) * k), idf, basis, column }
+}
+
+// The memories closest to a question, as memory.py's search() finds them: count the question's known words, weight
+// them, put them on the basis, and rank the memories by cosine similarity, ties to the smaller id. Returns
+// [score, record] pairs; none if the question has no word the memories use.
+export function search(g, cue, limit = 3) {
+  const counts = new Map()
+  for (const w of tokenize(cue)) if (g.column.has(w)) counts.set(w, (counts.get(w) || 0) + 1)
+  const m = g.vocab.length, z = new Float64Array(g.k)
+  for (const [w, n] of counts) {
+    const j = g.column.get(w)
+    for (let q = 0; q < g.k; q++) z[q] += n * g.idf[j] * g.basis[q * m + j]
+  }
+  const norm = Math.hypot(...z)
+  if (!(norm > 1e-12)) return []
+  return g.records.map((r, i) => [g.vector(i).reduce((sum, x, q) => sum + x * z[q], 0) / norm, r])
+    .filter(([score]) => score > 1e-6)
+    .sort((a, b) => b[0] - a[0] || (a[1].id < b[1].id ? -1 : 1))
+    .slice(0, limit)
 }
 
 // How many of its layers match their checksums, out of how many.

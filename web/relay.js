@@ -12,15 +12,15 @@
 //   GLOBAL_LIMITER           optional: a second binding, counted for all senders together, which address rotation cannot dodge
 //
 // The page sends POST with JSON: {"memories": [{"title": "...", "text": "..."}], "consent": {"general": true,
-// "cc0": true, "public": true}, "turnstile": "..."}. The answer is {"issue": 12, "url": "https://github.com/..."},
+// "cc0": true, "public": true}, "campus": "mit", "turnstile": "..."}; campus is optional. The answer is {"issue": 12, "url": "https://github.com/..."},
 // or {"error": "...", "problems": ["memory 1: text has an email address", ...]}.
 //
 // Anyone can send to the relay without the page, so the relay itself refuses every memory that breaks the bot's
 // rules (rules.js, generated from .github/memory.py). The bot's account never publishes such a memory.
 
-import { MAX_BYTES, MAX_MEMORIES, SECTION, CONSENTS, Problem, normalize, problems, validate, issueBody } from "./checks.js"
+import { MAX_BYTES, MAX_MEMORIES, SECTION, CONSENTS, Problem, normalize, problems, validate, campusOf, issueBody } from "./checks.js"
 
-export { MAX_BYTES, MAX_MEMORIES, SECTION, CONSENTS, Problem, normalize, problems, validate, issueBody }
+export { MAX_BYTES, MAX_MEMORIES, SECTION, CONSENTS, Problem, normalize, problems, validate, campusOf, issueBody }
 
 const encoder = new TextEncoder()
 const base64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
@@ -67,7 +67,7 @@ async function github(fetcher, path, token, init = {}) {
 }
 
 // Open the issue with a token that can only write issues, in the registry alone.
-export async function openIssue(memories, env, fetcher, now) {
+export async function openIssue(memories, env, fetcher, now, campus = "") {
   const [owner, name] = String(env.REPOSITORY || "").split("/")
   if (!owner || !name || !env.GITHUB_APP_ID || !env.GITHUB_APP_PRIVATE_KEY) throw new Problem(500, "the relay is not set up")
   const jwt = await appJwt(env.GITHUB_APP_ID, env.GITHUB_APP_PRIVATE_KEY, now)
@@ -78,7 +78,7 @@ export async function openIssue(memories, env, fetcher, now) {
   })
   const issue = await github(fetcher, `/repos/${owner}/${name}/issues`, token, {
     method: "POST",
-    body: JSON.stringify({ title: "Add memories", body: issueBody(memories), labels: ["memory"] }),
+    body: JSON.stringify({ title: "Add memories", body: issueBody(memories, campus), labels: ["memory"] }),
   })
   return { issue: issue.number, url: issue.html_url }
 }
@@ -131,13 +131,13 @@ export async function handle(request, env = {}, { fetch: fetcher = globalThis.fe
     } catch {
       throw new Problem(400, "send JSON")
     }
-    const memories = validate(payload)
+    const memories = validate(payload), campus = campusOf(payload)
     if (!(await human(payload.turnstile, env, fetcher))) throw new Problem(403, "the check that you are a person failed; do it again, then send")
     if (env.GLOBAL_LIMITER) {  // last, so only a request that would reach GitHub uses up everyone's shared budget
       const { success } = await env.GLOBAL_LIMITER.limit({ key: "all" })
       if (!success) throw new Problem(429, "the relay is busy; try again in a while")
     }
-    return answer(201, await openIssue(memories, env, fetcher, now()))
+    return answer(201, await openIssue(memories, env, fetcher, now(), campus))
   } catch (e) {
     if (!(e instanceof Problem)) return answer(500, { error: "the relay failed; try again later" })
     return answer(e.status, e.problems.length ? { error: e.message, problems: e.problems } : { error: e.message })

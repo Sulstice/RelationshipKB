@@ -103,6 +103,24 @@ test("the bot reads the issue the relay writes, exactly as it reads the form", (
   const reply = execFileSync("python3", [script, "--root", join(dir, "registry"), "intake", join(dir, "event.json")], { encoding: "utf8" })
   assert.match(reply, /\*\*3 memories pass the automatic checks\.\*\*/)
   for (const m of memories) assert.ok(reply.includes(m.text), m.text)
+  writeFileSync(join(dir, "registry", "campuses.json"), JSON.stringify({ campuses: { mit: "MIT" }, lessons: {} }))
+  writeFileSync(join(dir, "event.json"), JSON.stringify({ issue: { body: issueBody(memories, "mit"), state: "open", labels: [],
+                                                                     user: { login: "memorykb[bot]" } } }))
+  const tagged = execFileSync("python3", [script, "--root", join(dir, "registry"), "intake", join(dir, "event.json")], { encoding: "utf8" })
+  assert.match(tagged, /Campus: \*\*MIT\*\*\. If approved, these lessons count for MIT/)
+})
+
+test("a campus is optional, and must be a short id", async () => {
+  const { env, fetch, calls } = setup()
+  const response = await handle(post({ memories: good, consent, campus: "mit" }), env, { fetch, now: () => 1_800_000_000 })
+  assert.equal(response.status, 201)
+  assert.equal(JSON.parse(calls[2].init.body).body, issueBody(good, "mit"))
+  assert.ok(issueBody(good, "mit").includes("### Campus\n\nmit\n\n### Before you submit"))
+  for (const campus of ["MIT", "@someone", "a".repeat(41), 7, "mit\n### Memory files"]) {
+    const refused = await handle(post({ memories: good, consent, campus }), env, { fetch })
+    assert.equal(refused.status, 400, String(campus))
+  }
+  assert.equal(calls.length, 3, "a refused campus never reaches GitHub")
 })
 
 function setup({ turnstile } = {}) {

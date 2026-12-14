@@ -8,6 +8,7 @@ export const MAX_BYTES = 65536
 export const MAX_MEMORIES = 50
 const LONGEST = 2500  // characters; the rules allow 320, so a longer field is refused before the patterns run on it
 export const SECTION = "### Memory files"
+export const CAMPUS_SECTION = "### Campus"
 export const CONSENTS = {
   general: "Each memory is a general lesson, with no names, places, dates, numbers, links, emails or handles.",
   cc0: "I wrote these memories, and I dedicate them to the public domain under CC0 1.0.",
@@ -87,7 +88,18 @@ export function validate(payload) {
   return clean
 }
 
-export function issueBody(memories) {
+// The campus a request names for the campus challenge: "" for none, or a short id such as "mit". The bot counts it
+// only if the campus is in campuses.json.
+export function campusOf(payload) {
+  const campus = payload?.campus ?? ""
+  if (campus === "") return ""
+  if (typeof campus !== "string" || !/^[a-z0-9][a-z0-9-]{0,39}$/.test(campus)) {
+    throw new Problem(400, "campus must be a short id of lowercase letters, digits and hyphens, such as mit")
+  }
+  return campus
+}
+
+export function issueBody(memories, campus = "") {
   return [
     "_Sent through the MemoryKB web page. The MemoryKB bot opened this issue, so it shows no contributor's account._",
     "",
@@ -97,6 +109,7 @@ export function issueBody(memories) {
     JSON.stringify(memories, null, 2),
     "```",
     "",
+    ...(campus ? [CAMPUS_SECTION, "", campus, ""] : []),
     "### Before you submit",
     "",
     ...Object.values(CONSENTS).map(text => `- [X] ${text}`),

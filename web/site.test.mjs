@@ -8,7 +8,7 @@ import { tmpdir } from "node:os"
 import { join, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import { formJson, FORM_CONSENTS, CONSENTS, problems } from "./checks.js"
-import { read, checksums, stats, exportAs, offer, fingerprint, pyFloat } from "./registry.js"
+import { read, checksums, stats, exportAs, offer, fingerprint, pyFloat, search } from "./registry.js"
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = join(here, "..")
@@ -92,6 +92,16 @@ print(json.dumps(memory.preview(g, sys.stdin.read())))`, dirname(script), join(r
   }
 })
 
+test("the page's search finds what memory.py search finds, in the same order", () => {
+  const g = registry(repo)
+  const cues = ["first date", "what to do after a fight", "how to say no kindly", "texting back slowly", "trust and listening", "zebra quokka",
+                ...g.records.slice(0, 3).map(r => r.text)]
+  for (const cue of cues) {
+    const bot = memory(repo, "search", cue, "-k", "3").split("\n").filter(Boolean).map(line => [line.slice(0, 5), line.match(/\[([0-9a-f]{12})\]$/)[1]])
+    assert.deepEqual(search(g, cue, 3).map(([score, r]) => [score.toFixed(3), r.id]), bot, cue)
+  }
+})
+
 test("the issue form the page opens is one the bot takes", () => {
   const template = readFileSync(join(repo, ".github", "ISSUE_TEMPLATE", "add-memories.yml"), "utf8")
   const page = readFileSync(join(repo, "index.html"), "utf8")
@@ -99,6 +109,9 @@ test("the issue form the page opens is one the bot takes", () => {
   assert.match(page, /"&memories="/)
   assert.match(template, /^\s+id: memories$/m)
   assert.match(template, /^\s+label: Memory files$/m)
+  assert.match(template, /^\s+id: campus$/m)
+  assert.match(template, /^\s+label: Campus$/m)
+  assert.match(page, /"&campus="/)
   for (const label of Object.values(FORM_CONSENTS)) assert.ok(template.includes(`- label: ${label}`), label)
   assert.equal(FORM_CONSENTS.cc0, CONSENTS.cc0)
   const memories = [{ title: "Units first", text: "Compare the units of two measurements before you combine them in a report." },
@@ -106,12 +119,13 @@ test("the issue form the page opens is one the bot takes", () => {
                     { title: "Hooks", text: "Call the reset hook as f[x]() before each run, then check the log." },
                     { title: "Use [brackets", text: "Close them ]() and `ticks` before the next step in the build." }]
   // How GitHub writes an issue from the form: each field under its label, the ticked boxes as - [X]
-  const body = ["### Memory files", "", formJson(memories), "", "### Before you submit", "",
+  const body = ["### Memory files", "", formJson(memories), "", "### Campus", "", "MIT", "", "### Before you submit", "",
                 ...Object.values(FORM_CONSENTS).map(label => `- [X] ${label}`)].join("\n")
   const dir = mkdtempSync(join(tmpdir(), "memorykb-form-"))
   writeFileSync(join(dir, "event.json"), JSON.stringify({ issue: { number: 7, state: "open", body, labels: [], user: { login: "someone", type: "User" } } }))
   const reply = memory(repo, "intake", join(dir, "event.json"))
   assert.match(reply, /\*\*4 memories pass the automatic checks\.\*\*/)
+  assert.match(reply, /Campus: \*\*MIT\*\*/)
   assert.ok(reply.includes(JSON.stringify(memories, null, 2)), reply)
 })
 
