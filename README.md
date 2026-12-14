@@ -2,7 +2,7 @@
 
 <h1 align="center">MemoryKB</h1>
 
-<p align="center">A de-identified memory registry: one global memory of lessons that any AI agent can use.</p>
+<p align="center">An open-source relationship knowledge base: what people learned about love, with every person removed.</p>
 
 <!-- stats:start -->
 <p align="center">
@@ -16,11 +16,13 @@
 
 ## Introduction
 
-AI assistants remember things. Some memories are only about you: your name, your boss, your city. Others are lessons anyone could use, like "check the units before you add two numbers."
+Everyone learns hard lessons about relationships. Most of them stay secret, tangled up with the people they came from: a partner, an ex, a first date. Some are lessons anyone could use, like "ask what your partner needs before you offer a fix."
 
-MemoryKB keeps the lessons and leaves out the people. People offer lessons, a bot checks them, a maintainer reads them, and they go into one file: `global.memory`. Any AI agent, in any language, can read it.
+MemoryKB keeps the lessons and leaves out the people. People share their secrets as short lessons, a bot checks them, a maintainer reads them, and they go into one file: `global.memory`. Any person, and any AI assistant, can read it. Popular advice often rests on stereotypes, such as *Men Are from Mars, Women Are from Venus*; this is a base of lessons from many people, open to anyone to check.
 
-See it on the web page, [sensein.github.io/MemoryKB](https://sensein.github.io/MemoryKB/): every memory is a neuron in one mind. Add a memory there, or download `global.memory`.
+Share a secret on the web page, **Secrets**, at [sensein.github.io/MemoryKB](https://sensein.github.io/MemoryKB/): every secret is a neuron in one mind. Or download `global.memory` there.
+
+The registry starts with six lessons the maintainers wrote while building it, about research, not love. The examples below use them. Relationship lessons join as people share them.
 
 Ask it a question:
 
@@ -53,7 +55,7 @@ A memory takes five steps from offer to answer. Each step is a fixed program tha
    - It squeezes the weighted counts into at most 128 numbers with a singular value decomposition. Each memory becomes a unit vector: an arrow of length 1.
 5. **Search.** A question becomes a vector the same way. The memories whose arrows point closest to it, by cosine similarity, answer it.
 
-Every machine gets the same numbers. The tests build the file twice and compare the bytes, and `python3 .github/memory.py verify` checks a published file against a fresh build.
+On the same numerical libraries, every build is the same, byte for byte; the tests build the file twice and compare. On another machine, `python3 .github/memory.py verify` accepts rounding differences of at most one millionth.
 
 **The proof.** Let P be everything your assistant knows about you, S the memories you offer, and G = build(S, everyone else's memories). `build` reads only memory files. So two people with different P who offer the same S get the same G. G reveals nothing about P beyond S, vectors included. ∎
 
@@ -61,12 +63,12 @@ The proof does not make S safe. If a memory names you, G names you. That is why 
 
 ## Contribution
 
-**Write.** A memory file is a JSON list. Each memory has a `title` of at most 8 words and a `text` of at most 40 words. Write one lesson anyone could follow, not a story.
+**Write.** Turn your secret into a lesson anyone could follow, not a story: no names, no "I" or "we". A memory file is a JSON list. Each memory has a `title` of at most 8 words and a `text` of at most 40 words.
 
 ```json
 [
-  {"title": "Smallest test", "text": "Choose the smallest test whose result could change the decision."},
-  {"title": "Access", "text": "Permission to inspect data is not permission to publish it."}
+  {"title": "Listen first", "text": "Ask what your partner needs before you offer a fix."},
+  {"title": "Repair", "text": "After a fight, name what you did wrong before you explain why."}
 ]
 ```
 

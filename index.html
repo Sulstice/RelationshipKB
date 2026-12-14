@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MemoryKB · The memory of the world</title>
-<meta name="description" content="One shared memory of what people learned, with every person removed. Add a memory, or take the whole memory with you.">
+<title>Secrets · an open relationship knowledge base</title>
+<meta name="description" content="Secrets: what people learned about love, dating and relationships, with every person removed. Share a secret, or take them all with you.">
 <style>
 :root{--bg:#04050c;--ink:#e9e6f5;--soft:#a9a6c4;--faint:#77749a;--line:rgba(200,190,255,.14);
 --violet:#b9a8ff;--teal:#8fe3d8;--gold:#f3d7a1;--rose:#f2a7c3;--red:#ff8a8a;--amber:#f3c97a;
@@ -107,6 +107,7 @@ label.agree input{accent-color:var(--violet);width:17px;height:17px;margin-top:2
 .mem input{font-size:21px;padding:2px 36px 4px 0}
 .mem textarea{min-height:84px;resize:vertical;font-size:17px;line-height:1.55}
 .mem input::placeholder,.mem textarea::placeholder{color:#605d80}
+.mem input:focus-visible,.mem textarea:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}
 .mem .count{font-size:12px;color:var(--faint)}
 .mem .drop-it{position:absolute;top:2px;right:0;background:none;border:0;color:var(--faint);font-size:20px;cursor:pointer;line-height:1}
 .mem .drop-it:hover{color:var(--rose)}
@@ -128,7 +129,7 @@ fieldset.agreements{border:0;margin:0;padding:0}
 <div id="tip" aria-hidden="true"></div>
 
 <header>
-  <button class="mark" type="button" data-go="home">MemoryKB</button>
+  <button class="mark" type="button" data-go="home">Secrets</button>
   <nav aria-label="Pages">
     <button type="button" data-go="home" aria-current="page">Home</button>
     <button type="button" data-go="upload">Upload</button>
@@ -142,12 +143,12 @@ fieldset.agreements{border:0;margin:0;padding:0}
 <main>
 <section id="home" class="view on" aria-label="Home">
   <div class="intro">
-    <p class="eyebrow">The global memory</p>
-    <h1>Everything we learned, held in one mind.</h1>
-    <p class="lede">Every neuron is a memory someone shared. The names are gone and only the lesson remains. Signals pass between the ones that are alike, so everything learned can be learned again, by anyone.</p>
+    <p class="eyebrow">An open relationship knowledge base</p>
+    <h1>Everything we learned about love, held in one mind.</h1>
+    <p class="lede">Every neuron is a secret someone shared about love, dating or living together. The names are gone and only the lesson remains. Signals pass between the ones that are alike, so what one person learned the hard way, anyone can learn.</p>
     <div class="actions">
-      <button class="btn primary" type="button" data-go="upload">Upload a memory</button>
-      <button class="btn ghost" type="button" id="dlHero">Download the global memory</button>
+      <button class="btn primary" type="button" data-go="upload">Share a secret</button>
+      <button class="btn ghost" type="button" id="dlHero">Download every secret</button>
     </div>
   </div>
 </section>
@@ -156,13 +157,13 @@ fieldset.agreements{border:0;margin:0;padding:0}
   <div class="card">
     <div id="form">
       <p class="k">Upload</p>
-      <h2>Give the world a memory.</h2>
-      <p class="sub">Write one thing you learned as a lesson anyone could use: a short title, and the lesson in 40 words or fewer. Leave out people, places, dates, numbers, links and handles. Your browser checks each memory with the registry's own rules as you type.</p>
+      <h2>Tell the world a secret.</h2>
+      <p class="sub">Share one thing you learned about love, dating or relationships, as a lesson anyone could use: a short title, and the lesson in 40 words or fewer. Write it without I or we, and leave out names, places, dates, numbers, links and handles. Your browser checks each secret with the registry's own rules as you type. Everything you send is public.</p>
       <div class="drop" id="drop">
         <div id="list"></div>
         <div class="row">
-          <button class="linkbtn" type="button" id="add">Add another memory</button>
-          <span class="small">Have memory files? Drop .json files here, or <button class="linkbtn" type="button" id="pick">choose them</button><input type="file" id="file" accept=".json,application/json,.txt,.md,text/plain" multiple hidden></span>
+          <button class="linkbtn" type="button" id="add">Add another secret</button>
+          <span class="small">Have secrets in .json files? Drop them here, or <button class="linkbtn" type="button" id="pick">choose them</button><input type="file" id="file" accept=".json,application/json,.txt,.md,text/plain" multiple hidden></span>
         </div>
         <div class="files" id="files" aria-live="polite"></div>
       </div>
@@ -176,12 +177,12 @@ fieldset.agreements{border:0;margin:0;padding:0}
       <div class="gate" id="gate"></div>
     </div>
     <div class="sent" id="sent" aria-live="polite">
-      <h2>Your memory is on its way.</h2>
+      <h2>Your secret is on its way.</h2>
       <p class="sub">Watch the golden light join the mind.</p>
       <div class="journey"><div class="on">Sent</div><div>Checked</div><div>Approved</div><div>Joined</div></div>
       <p class="sub" id="sentNote"></p>
-      <p class="small">The bot checks the memories and answers on the issue. A maintainer reads every word, and when they approve, the memories join the global memory and appear here.</p>
-      <button class="btn ghost" type="button" id="again">Upload another</button>
+      <p class="small">The bot checks your secrets and answers on the issue. A maintainer reads every word, and when they approve, your secrets join the others and appear here.</p>
+      <button class="btn ghost" type="button" id="again">Share another</button>
     </div>
   </div>
 </section>
@@ -189,8 +190,8 @@ fieldset.agreements{border:0;margin:0;padding:0}
 <section id="download" class="view" aria-label="Download">
   <div class="card">
     <p class="k">Download</p>
-    <h2>Take the whole memory with you.</h2>
-    <p class="sub">One small file holds every memory, its words and its place in the shared mind. Give it to an AI agent, a search tool, or read it yourself.</p>
+    <h2>Take every secret with you.</h2>
+    <p class="sub">One small file, global.memory, holds every secret, its words and its place in the shared mind. Give it to an AI assistant, a search tool, or read it yourself.</p>
     <button class="btn primary" type="button" id="dlMain">Download global.memory</button>
     <p class="formats">Also as <button data-ex="markdown" type="button">Markdown for AI agents</button>·<button data-ex="jsonl" type="button">JSONL with vectors</button>·<button data-ex="csv" type="button">CSV</button></p>
   </div>
@@ -199,13 +200,13 @@ fieldset.agreements{border:0;margin:0;padding:0}
 <section id="about" class="view" aria-label="About">
   <div class="card">
     <p class="k">About</p>
-    <h2>How a memory loses its people.</h2>
-    <p class="sub">Only the lesson is kept, never the life it came from. Rules catch the shapes of personal details, and a person reads every word.</p>
+    <h2>How a secret loses its people.</h2>
+    <p class="sub">Only the lesson is kept, never the people it came from: not you, and not the partner who never agreed to be shared. Rules catch the shapes of personal details, and a person reads every word.</p>
     <div class="flow">
-      <div><b>Write</b><p>Write a short, general lesson. Your browser checks it with the registry's rules: no names, emails, links, handles, phone or ID numbers, or dates.</p></div>
-      <div><b>Send</b><p>It becomes a public GitHub issue. The MemoryKB bot can open it for you, so no account is shown, or you open it with your own.</p></div>
-      <div><b>Review</b><p>The bot checks every memory again and answers on the issue. A maintainer reads every word and approves it.</p></div>
-      <div><b>Join</b><p>The memory is added and the global memory is rebuilt. Each lesson becomes a neuron near the ones whose words it shares.</p></div>
+      <div><b>Write</b><p>Write what you learned about love as a short, general lesson. Your browser checks it with the registry's rules, which catch shapes such as emails, links, phone numbers and dates. They miss some names, so read it twice.</p></div>
+      <div><b>Send</b><p>It becomes a public GitHub issue, which shows your GitHub account. Once a relay is set up, the MemoryKB bot can open it for you instead, with no account shown.</p></div>
+      <div><b>Review</b><p>The bot checks every secret again and answers on the issue. A maintainer reads every word and approves it.</p></div>
+      <div><b>Join</b><p>The secret is added and global.memory is rebuilt. Each lesson becomes a neuron near the ones whose words it shares.</p></div>
     </div>
     <div class="never">No accounts, cookies or analytics. The page reads global.memory from GitHub, and nothing you write leaves your browser until you press Send. Code under MIT; every memory in the public domain under CC0 1.0. <a href="https://github.com/sensein/MemoryKB#readme" target="_blank" rel="noopener">Read how it works</a>.</div>
   </div>
@@ -215,9 +216,9 @@ fieldset.agreements{border:0;margin:0;padding:0}
   <div class="card">
     <p class="k">Stats</p>
     <h2>The mind, today.</h2>
-    <p class="sub">Read live from the memory file itself.</p>
+    <p class="sub">Read live from global.memory itself.</p>
     <div class="stats">
-      <div class="stat"><div class="n" id="sM">–</div><div class="l">memories</div></div>
+      <div class="stat"><div class="n" id="sM">–</div><div class="l">secrets</div></div>
       <div class="stat"><div class="n" id="sW">–</div><div class="l">words it understands</div></div>
       <div class="stat"><div class="n" id="sD">–</div><div class="l">dimensions of meaning</div></div>
       <div class="stat"><div class="n" id="sB">–</div><div class="l">kilobytes in total</div></div>
@@ -231,7 +232,7 @@ fieldset.agreements{border:0;margin:0;padding:0}
 <script type="module">
 // The registry's own code: the rules the bot checks (web/checks.js, from .github/memory.py) and a reader for
 // global.memory (web/registry.js). The web tests check both against the bot.
-import { problems, normalize, CONSENTS, FORM_CONSENTS, formJson, MAX_MEMORIES } from "./web/checks.js";
+import { problems, normalize, CONSENTS, FORM_CONSENTS, formJson, listJson } from "./web/checks.js";
 import { read, checksums, stats as measure, exportAs, offer, tokenize, fingerprint } from "./web/registry.js";
 import RULES from "./web/rules.js";
 
@@ -359,7 +360,7 @@ addEventListener("pointermove",e=>{mouse={x:e.clientX,y:e.clientY};if(!document.
     tip.style.left=Math.min(e.clientX+16,W-300)+"px";tip.style.top=(e.clientY+16)+"px";}else tip.style.display="none";});
 
 // ---------- voices: memories surfacing from the mind ----------
-const VOICE_TAGS=["a lesson from someone","learned the hard way","shared, without a name","one of many","remembered by the world"];
+const VOICE_TAGS=["a secret from someone","learned the hard way","shared, without a name","one of many","kept by everyone"];
 let vi=0;
 function voice(){
   if(!D||paused||document.hidden||reduced||!stars.length)return;
@@ -378,13 +379,13 @@ function voice(){
 // with the memories filled in, and the issue shows the person's account. Either way the bot reads the same issue.
 const VIA_RELAY=!!RELAY_URL,consents=VIA_RELAY?CONSENTS:FORM_CONSENTS,WORDS=RULES.limits.text.words;
 const blank=()=>({title:"",text:""});
-let mems=[blank()],plan={send:[],errors:[]},ready=false,token="",run=0,ttl=0;
+let mems=[blank()],plan={send:[],errors:[]},ready=false,sending=false,token="",run=0,ttl=0;
 const list=$("#list"),drop=$("#drop");
 function render(){list.textContent="";mems.forEach((m,i)=>list.append(editor(m,i+1)));check();}
 function editor(m,n){
-  const title=el("input",{type:"text",placeholder:"A short title",autocomplete:"off","aria-label":`Title of memory ${n}`});
-  const text=el("textarea",{placeholder:`The lesson, in ${WORDS} words or fewer. For example: Compare the units of two measurements before you combine them in a report.`,"aria-label":`Lesson of memory ${n}`});
-  const x=el("button",{type:"button",class:"drop-it","aria-label":`Remove memory ${n}`,text:"×"});
+  const title=el("input",{type:"text",placeholder:"A short title",autocomplete:"off","aria-label":`Title of secret ${n}`});
+  const text=el("textarea",{placeholder:`The lesson, in ${WORDS} words or fewer. For example: Ask what your partner needs before you offer a fix.`,"aria-label":`Lesson of secret ${n}`});
+  const x=el("button",{type:"button",class:"drop-it","aria-label":`Remove secret ${n}`,text:"×"});
   const count=el("span",{class:"count"}),found=el("div",{class:"found"});
   title.value=m.title;text.value=m.text;
   title.oninput=()=>{m.title=title.value;soon();};text.oninput=()=>{m.text=text.value;soon();};
@@ -392,43 +393,44 @@ function editor(m,n){
   m.node={count,found};
   return el("div",{class:"mem"},x,title,text,count,found);
 }
-const soon=()=>{clearTimeout(ttl);ttl=setTimeout(check,200);};
+const soon=()=>{ready=false;gate();clearTimeout(ttl);ttl=setTimeout(check,200);}; // never send words the check has not seen
 const chip=(text,kind)=>el("span",{class:kind,text});
 async function check(){
-  const mine=++run,seen=new Map(),good=[];let half=false;
+  const mine=++run,seen=new Map(),known=new Set(D?D.records.map(r=>r.id):[]);let half=false;
   for(const m of mems){
     m.clean={title:normalize(m.title),text:normalize(m.text)};m.issues=[];m.note="";
     const words=m.clean.text?m.clean.text.split(" ").length:0;
     m.node.count.textContent=`${words} of ${WORDS} words`;m.node.count.className="count"+(words>WORDS?" red":"");
-    if(!m.clean.title&&!m.clean.text){m.state="empty";continue;}
-    if(!m.clean.title||!m.clean.text){m.state="half";half=true;continue;}
-    m.issues=problems(m.clean);m.state=m.issues.length?"bad":"good";
-    if(m.state==="good")good.push(m);
+    m.state=!m.clean.title&&!m.clean.text?"empty":!m.clean.title||!m.clean.text?"half":"full";
+    if(m.state==="half")half=true;
   }
-  const known=new Set(D?D.records.map(r=>r.id):[]);
-  for(const m of good){const id=await fingerprint(m.clean.text);if(mine!==run)return;
-    if(known.has(id))m.note="already in the global memory, so it is left out";
-    else if(seen.has(id))m.note=`the same words as memory ${mems.indexOf(seen.get(id))+1}, so it is sent once`;
-    else seen.set(id,m);}
-  plan=await offer(D||{records:[]},good.map(m=>m.clean));if(mine!==run)return;
+  for(const m of mems){if(m.state!=="full")continue; // the bot leaves out repeats before it checks anything
+    const id=await fingerprint(m.clean.text);if(mine!==run)return;
+    if(known.has(id)){m.state="left";m.note="already shared, so it is left out";}
+    else if(seen.has(id)){m.state="left";m.note=`the same words as secret ${mems.indexOf(seen.get(id))+1}, so it is sent once`;}
+    else{seen.set(id,m);m.issues=problems(m.clean);m.state=m.issues.length?"bad":"good";}}
+  const offered=mems.filter(m=>["good","bad","left"].includes(m.state));
+  plan=await offer(D||{records:[]},offered.map(m=>m.clean));if(mine!==run)return;
   for(const m of mems){const f=m.node.found;f.textContent="";
     if(m.state==="half")f.append(chip(m.clean.title?"add the lesson":"add a title","quiet"));
     if(m.state==="bad")m.issues.forEach(p=>f.append(chip(p,"")));
-    if(m.state==="good")f.append(m.note?chip(m.note,"amber"):chip("passes the registry's checks","ok"));}
+    if(m.state==="left")f.append(chip(m.note,"amber"));
+    if(m.state==="good")f.append(chip("passes the automatic checks","ok"));}
   const bad=mems.some(m=>m.state==="bad");
-  const sc=$("#scrub");sc.classList.toggle("on",plan.send.length>0&&!bad);$("#clean").textContent=plan.send.length?formJson(plan.send):"";
+  const sc=$("#scrub");sc.classList.toggle("on",plan.send.length>0&&!bad);$("#clean").textContent=plan.send.length?listJson(plan.send):"";
   ready=plan.send.length>0&&!bad&&!half&&!plan.errors.length;
   gate();
 }
 $("#add").onclick=()=>{mems.push(blank());render();list.lastChild.querySelector("input").focus();};
 
 // memory files dropped or chosen; any other text goes into a new memory, to be written down to a lesson
-drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("over");});
+const files=e=>[...(e.dataTransfer?.types||[])].includes("Files"); // text dragged into a field goes in as usual
+drop.addEventListener("dragover",e=>{if(!files(e))return;e.preventDefault();drop.classList.add("over");});
 drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
-drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("over");addFiles(e.dataTransfer.files);});
+drop.addEventListener("drop",e=>{drop.classList.remove("over");if(!files(e))return;e.preventDefault();e.stopPropagation();addFiles(e.dataTransfer.files);});
 $("#pick").onclick=()=>$("#file").click();$("#file").onchange=()=>{addFiles($("#file").files);$("#file").value="";};
-addEventListener("dragover",e=>{if($("#upload").classList.contains("on"))e.preventDefault();});
-addEventListener("drop",e=>{if($("#upload").classList.contains("on")&&!e.target.closest("#drop")){e.preventDefault();addFiles(e.dataTransfer.files);}});
+addEventListener("dragover",e=>{if($("#upload").classList.contains("on")&&files(e))e.preventDefault();});
+addEventListener("drop",e=>{if($("#upload").classList.contains("on")&&files(e)&&!e.target.closest("#drop")){e.preventDefault();addFiles(e.dataTransfer.files);}});
 const fileNote=(m,warn)=>$("#files").append(el("span",{class:warn?"amber":"",text:m}));
 function memoriesIn(text){let v;try{v=JSON.parse(text.replace(/^﻿/,""));}catch{return null;}
   return Array.isArray(v)&&v.length&&v.every(m=>m&&typeof m==="object"&&!Array.isArray(m)&&Object.keys(m).sort().join()==="text,title"&&typeof m.title==="string"&&typeof m.text==="string")?v:null;}
@@ -438,9 +440,9 @@ async function addFiles(chosen){const files=[...chosen];$("#files").textContent=
     const t=await f.text();if(/\u0000/.test(t)){fileNote(`${f.name} is not a text file, so it was skipped`,true);continue;}
     const found=memoriesIn(t);
     mems=mems.filter(m=>normalize(m.title)||normalize(m.text));
-    if(found){mems.push(...found.map(m=>({title:m.title,text:m.text})));fileNote(`${f.name}: ${found.length} ${found.length>1?"memories":"memory"}`);}
-    else if(/\.json$/i.test(f.name)||/^\s*[\[{]/.test(t)){fileNote(`${f.name} is not a memory file: it must be a JSON list like [{"title": "...", "text": "..."}]`,true);}
-    else{mems.push({title:"",text:normalize(t)});fileNote(`${f.name} went into a new memory: write it down to one lesson of ${WORDS} words or fewer, with a title`,true);}
+    if(found){mems.push(...found.map(m=>({title:m.title,text:m.text})));fileNote(`${f.name}: ${found.length} ${found.length>1?"secrets":"secret"}`);}
+    else if(/\.json$/i.test(f.name)||/^\s*[\[{]/.test(t)){fileNote(`${f.name} is not a file of secrets: it must be a JSON list like [{"title": "...", "text": "..."}]`,true);}
+    else{mems.push({title:"",text:normalize(t)});fileNote(`${f.name} went into a new secret: write it down to one lesson of ${WORDS} words or fewer, with a title`,true);}
     if(!mems.length)mems.push(blank());
   }
   render();}
@@ -449,33 +451,37 @@ async function addFiles(chosen){const files=[...chosen];$("#files").textContent=
 const boxes=Object.entries(consents).map(([key,label])=>{const i=el("input",{type:"checkbox",id:"ok-"+key});i.onchange=gate;$("#agree").append(el("label",{class:"agree",for:"ok-"+key},i,el("span",{text:label})));return i;});
 const agreed=()=>boxes.every(b=>b.checked);
 const say=(m)=>$("#gate").prepend(el("p",{class:"amber small",text:m}));
+const sendButton=el("button",{class:"btn primary",type:"button"}); // one button that stays put, so focus stays on it
+const problemsNote=el("span",{class:"amber small"}),hint=el("span",{class:"small","aria-live":"polite"});
+sendButton.onclick=send;
 function gate(){
-  const g=$("#gate");g.querySelectorAll(":scope > :not(p.amber)").forEach(n=>n.remove());
-  const can=ready&&agreed()&&(!VIA_RELAY||!TURNSTILE_SITE_KEY||!!token);
-  const b=el("button",{class:"btn primary",type:"button",text:VIA_RELAY?"Send to the registry":"Send through GitHub"});b.disabled=!can;b.onclick=send;g.append(b);
-  plan.errors.forEach(e=>g.append(el("span",{class:"amber small",text:e})));
-  g.append(el("span",{class:"small",text:!ready?"Write a memory that passes the checks.":!agreed()?"Then tick the three statements.":
+  const g=$("#gate");if(!sendButton.isConnected)g.append(sendButton,problemsNote,hint);
+  sendButton.disabled=!(ready&&!sending&&agreed()&&(!VIA_RELAY||!TURNSTILE_SITE_KEY||!!token));
+  sendButton.textContent=sending?"Sending…":VIA_RELAY?"Send to the registry":"Send through GitHub";
+  problemsNote.textContent=plan.errors.join(" ");
+  hint.textContent=!ready?"Write a secret that passes the checks.":!agreed()?"Then tick the three statements.":
     VIA_RELAY?"The MemoryKB bot opens a public issue for you, so no account is shown.":
-    "GitHub opens with your memories filled in. Tick the three boxes there and press Create. The issue shows your GitHub account."}));
+    "GitHub opens with your secrets filled in. Tick the three boxes there and press Create. The issue shows your GitHub account.";
 }
 function send(){
-  if(!ready||!agreed())return;
+  if(!ready||sending||!agreed())return;
   $("#gate").querySelectorAll("p.amber").forEach(n=>n.remove());
   const memories=plan.send;
   if(VIA_RELAY)return relay(memories);
   const url=FORM+"&memories="+encodeURIComponent(formJson(memories));
   if(url.length<=7000){open(url,"_blank","noopener");
-    done("GitHub opened in a new tab with your memories filled in. Tick the three boxes there and press Create.",url,"Open the issue form again");}
-  else{save("memories.json",formJson(memories)+"\n","application/json");open(FORM,"_blank","noopener");
-    done("Too many words for one link, so your memories downloaded as memories.json. Drag that file into the Memory files box of the issue form, tick the three boxes and press Create.",FORM,"Open the issue form again");}
+    done("GitHub opened in a new tab with your secrets filled in. Tick the three boxes there and press Create.",url,"Open the issue form again");}
+  else{save("memories.json",listJson(memories)+"\n","application/json");open(FORM,"_blank","noopener");
+    done("Too many words for one link, so your secrets downloaded as memories.json. Drag that file into the Memory files box of the issue form, tick the three boxes and press Create.",FORM,"Open the issue form again");}
 }
 async function relay(memories){
-  const b=$("#gate button");b.disabled=true;b.textContent="Sending…";
+  sending=true;gate();
   let r,j={};
   try{r=await fetch(RELAY_URL,{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({memories,consent:{general:true,cc0:true,public:true},...(token?{turnstile:token}:{})})});
     j=await r.json().catch(()=>({}));}
-  catch{again();say("The relay did not answer. Your memories may still have been published: look at the registry's newest issues before you send them again.");return;}
+  catch{sending=false;again();say("The relay did not answer. Your secrets may still have been published: look at the registry's newest issues before you send them again.");return;}
+  sending=false;
   if(r.status!==201||!Number.isInteger(j.issue)){again();
     (j.problems||[]).slice(0,10).reverse().forEach(p=>say(p));
     say(`${j.error?"The relay refused: "+j.error+".":"The relay answered "+r.status+"."} ${r.status<500?"Nothing was published.":"Look at the registry's newest issues before you send them again."}`);return;}
@@ -485,6 +491,7 @@ function again(){token="";if(window.turnstile)turnstile.reset();gate();}
 if(VIA_RELAY&&TURNSTILE_SITE_KEY){const s=el("script",{src:"https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit",async:""});
   s.onload=()=>turnstile.render("#human",{sitekey:TURNSTILE_SITE_KEY,theme:"dark",callback:t=>{token=t;gate();},"expired-callback":()=>{token="";gate();}});document.head.append(s);}
 function done(message,link,label){
+  token="";if(window.turnstile)turnstile.reset(); // a Turnstile token works once
   $("#form").style.display="none";$("#sent").classList.add("on");const n=$("#sentNote");n.textContent=message+" ";
   n.append(el("a",{href:link,target:"_blank",rel:"noopener",text:label}));
   const real=stars.map((s,i)=>[s,i]).filter(([s])=>!s.ghost);if(real.length){const[s,i]=real[Math.random()*real.length|0];arrivals.push({x0:W/2,y0:H+40,x1:s.bx,y1:s.by,p:0,s:i});}
@@ -493,10 +500,11 @@ $("#again").onclick=()=>{mems=[blank()];boxes.forEach(b=>b.checked=false);$("#fi
 
 // ---------- download ----------
 function save(name,data,type){const u=URL.createObjectURL(new Blob([data],{type}));const a=el("a",{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}
-const dl=()=>D&&save("global.memory",D.bytes,"application/json");
+const notYet=()=>{$(".formats").after(el("p",{class:"amber small",text:"The secrets are still loading. Try again in a moment."}));};
+const dl=()=>D?save("global.memory",D.bytes,"application/json"):notYet();
 $("#dlHero").onclick=dl;$("#dlMain").onclick=dl;
 const FILES={markdown:["global-memory.md","text/markdown"],jsonl:["global-memory.jsonl","application/x-ndjson"],csv:["global-memory.csv","text/csv"]};
-document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{if(!D)return;const[name,type]=FILES[b.dataset.ex];save(name,exportAs(D,b.dataset.ex),type);});
+document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{if(!D)return notYet();const[name,type]=FILES[b.dataset.ex];save(name,exportAs(D,b.dataset.ex),type);});
 
 // ---------- stats ----------
 let statsDone=false;
@@ -511,7 +519,7 @@ async function stats(){if(!D||statsDone)return;statsDone=true;
 // ---------- boot ----------
 size();requestAnimationFrame(loop);render();go(location.hash.slice(1)||"home",false);
 loadData().then(()=>{size();check();if($("#stats").classList.contains("on"))stats();setTimeout(voice,1500);setInterval(voice,3800);})
-  .catch(()=>{$(".lede").textContent="The memory did not load. Check your connection and reload.";$("#verify").textContent="The memory did not load.";});
+  .catch(()=>{$(".lede").textContent="The secrets did not load. Check your connection and reload.";$("#verify").textContent="The secrets did not load.";});
 </script>
 </body>
 </html>
