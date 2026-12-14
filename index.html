@@ -134,6 +134,11 @@ fieldset.agreements[hidden]{display:none}
 .mem .wrong{box-shadow:inset 3px 0 0 var(--rose);padding-left:10px;border-radius:2px}
 .found .tip{color:var(--rose);border-color:rgba(242,167,195,.35);font-size:13px;padding:4px 11px}
 .btn.waiting{opacity:.6;box-shadow:none}
+.found .tip button{background:none;border:0;border-left:1px solid rgba(242,167,195,.35);margin-left:10px;padding:0 0 0 10px;color:var(--teal);font:inherit;text-decoration:underline;cursor:pointer}
+.care{border:1px solid rgba(243,215,161,.35);background:rgba(243,215,161,.06);border-radius:16px;padding:14px 18px;margin:0 0 18px;font-size:14.5px;line-height:1.55;color:var(--ink)}
+.care[hidden],.howto[hidden]{display:none}
+.care b{color:var(--gold);font-weight:600}
+.care p{margin:0}.care p+p{margin-top:8px;color:var(--soft)}
 .scrub .preview{font:16px/1.55 var(--serif);color:var(--soft);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:8px 0 0;max-height:160px;overflow:auto}
 .scrub .preview div+div{margin-top:6px}
 .scrub .preview b{color:var(--gold);font-weight:400}
@@ -192,6 +197,10 @@ fieldset.agreements[hidden]{display:none}
           <div class="lesson"><small>The lesson: share this</small>“After a fight, wait until both of you are calm before you talk it through.”</div>
         </div>
         <p class="small">Use “you”, or no person at all, never I or we. Leave out names, places, dates, numbers and links.</p>
+      </div>
+      <div class="care" id="care" hidden role="note" aria-live="polite">
+        <p><b>If someone has hurt you or you feel unsafe, it is not your fault, and you deserve support.</b> In the US, the National Domestic Violence Hotline is free and confidential, day and night: call 1-800-799-7233, text START to 88788, or chat at <a href="https://www.thehotline.org/" target="_blank" rel="noopener">thehotline.org</a>. In an emergency, call 911.</p>
+        <p>You do not have to share anything here. If you do, write what you would tell a friend, for example: “If a partner hits you during an argument, it is never your fault. Get somewhere safe and reach out for support.” Nothing on this page is sent until you press Send.</p>
       </div>
       <div class="drop" id="drop">
         <div id="list"></div>
@@ -437,18 +446,28 @@ function editor(m,n){
 const soon=()=>{ready=false;$("#gate").querySelectorAll("p.amber").forEach(n=>n.remove());gate();clearTimeout(ttl);ttl=setTimeout(check,200);}; // never send words the check has not seen
 const chip=(text,kind)=>el("span",{class:kind,text});
 // the bot's reasons, said as what to do next; the bot still gives its own words on the issue
-const TIPS=[[/first person/,"write it as advice for anyone. Use “you”, or no person at all, not I, me, my, we, our or us."],
+const TIPS=[[/first person/,"say what you would tell a friend in the same spot, without I, me, my, we, our or us."],
   [/two capitalized words/,"this may be a name. Remove it, or write in sentence case."],
   [/an email address/,"remove the email address."],[/a link or domain/,"remove the link or website."],[/a phone number/,"remove the phone number."],
   [/a long number/,"remove the long number."],[/an @handle/,"remove the @handle."],[/has a date$/,"remove the date."],
   [/a placeholder/,"write general words instead of a placeholder such as [NAME]."],[/words aimed at an AI/,"write it for people, not as instructions to an AI."],
   [/too long: at most (\d+) words/,m=>`shorten it to ${m[1]} words or fewer.`],[/outside plain English/,"use plain English letters only, without emoji or special characters."],
   [/no letters or digits/,"add some words."],[/repeats '(\w+)'/,m=>`use “${m[1]}” less often.`]];
+// titles are often written with capitals, which reads like a name; one click writes it in sentence case
+const sentenceCase=v=>v.toLowerCase().replace(/(^\s*|[.!?]\s+)([a-z])/g,(_,a,b)=>a+b.toUpperCase()).replace(/\bi\b/g,"I");
+function issueChip(m,p){const c=chip(advice(p),"tip");
+  if(/two capitalized words/.test(p)){const field=/^title/.test(p)?"title":"text";
+    const b=el("button",{type:"button",text:"Not a name? Fix the capitals"});
+    b.onclick=()=>{m[field]=sentenceCase(m[field]);m.node[field].value=m[field];m.node[field].focus();soon();};c.append(b);}
+  return c;}
+// a gentle note, kept in the browser, when a lesson mentions being hurt
+const HURT=/\b(slap\w*|punch\w*|chok(e|ed|es|ing)|strangl\w*|abus\w*|violen\w*|assault\w*|rape\w*|stalk\w*|threaten\w*|unsafe|beat (me|you|him|her|them)|hit (me|you|him|her|them)|hits (me|you|him|her|them)|hurt (me|you|him|her|them)|afraid of (him|her|them|my|your))\b/i;
+const care=()=>{const hurt=mems.some(m=>HURT.test(m.title+" "+m.text));$("#care").hidden=!hurt;$(".howto").hidden=hurt;}; // the note has its own example, so it takes the example's place
 function advice(p){const field=/^title/.test(p)?"Title":"Lesson";
   for(const[re,t]of TIPS){const m=p.match(re);if(m)return`${field}: ${typeof t==="function"?t(m):t}`;}
   return`${field}: ${p.replace(/^(title|text) /,"")}`;}
 async function check(){
-  ttl=0;const mine=++run,seen=new Map(),known=new Set(D?D.records.map(r=>r.id):[]);let half=false;
+  ttl=0;care();const mine=++run,seen=new Map(),known=new Set(D?D.records.map(r=>r.id):[]);let half=false;
   for(const m of mems){
     m.clean={title:normalize(m.title),text:normalize(m.text)};m.issues=[];m.note="";
     const words=m.clean.text?m.clean.text.split(" ").length:0;
@@ -467,7 +486,7 @@ async function check(){
     m.node.title.classList.toggle("wrong",m.state==="bad"&&m.issues.some(p=>/^title/.test(p)));
     m.node.text.classList.toggle("wrong",m.state==="bad"&&m.issues.some(p=>/^text/.test(p)));
     if(m.state==="half")f.append(chip(m.clean.title?"add the lesson":"add a title","quiet"));
-    if(m.state==="bad")m.issues.forEach(p=>f.append(chip(advice(p),"tip")));
+    if(m.state==="bad")m.issues.forEach(p=>f.append(issueChip(m,p)));
     if(m.state==="left")f.append(chip(m.note,"amber"));
     if(m.state==="good")f.append(chip("passes the automatic checks","ok"));}
   const bad=mems.some(m=>m.state==="bad");
