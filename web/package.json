@@ -4,7 +4,7 @@
   "type": "module",
   "description": "The relay that opens issues for the MemoryKB web page, and tests that the page gets the bot's answers.",
   "scripts": {
-    "test": "node --test relay.test.mjs browser.test.mjs"
+    "test": "node --test relay.test.mjs site.test.mjs browser.test.mjs"
   },
   "devDependencies": {
     "pyodide": "314.0.8"
