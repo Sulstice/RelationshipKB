@@ -59,19 +59,17 @@ h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,3.4vw,40px);mar
 .k{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--violet);margin:0 0 12px}
 .small{font-size:13px;color:var(--faint)}
 /* upload */
-.drop{position:relative;border:1.5px dashed rgba(185,168,255,.35);border-radius:18px;padding:18px;transition:all .3s;background:rgba(255,255,255,.02)}
+.drop{position:relative;border-radius:18px;transition:all .3s}
 .drop.over{border-color:var(--teal);background:rgba(143,227,216,.06);box-shadow:0 0 40px rgba(143,227,216,.15) inset}
 .drop textarea{width:100%;min-height:170px;background:transparent;border:0;outline:none;resize:none;color:var(--ink);font:17px/1.55 var(--serif)}
 .drop textarea::placeholder{color:#605d80}
-.drop .row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px;flex-wrap:wrap}
+.drop .row{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px}
+.drop .row .linkbtn{color:var(--faint);font-size:13px}
+.drop .row .linkbtn:hover{color:var(--teal)}
 .linkbtn{background:none;border:0;color:var(--teal);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
 .files{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .files span{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--soft)}
 .files button{background:none;border:0;color:var(--faint);cursor:pointer;margin-left:4px}
-.scrub{margin-top:18px;display:none}
-.scrub.on{display:block}
-.scrub pre{white-space:pre-wrap;word-break:break-word;font:15px/1.6 var(--serif);color:var(--soft);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:14px 16px;max-height:160px;overflow:auto;margin:8px 0 0}
-.scrub mark{background:rgba(242,167,195,.18);color:var(--rose);border-radius:4px;padding:0 3px;font-family:var(--sans);font-size:12px}
 .found{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .found span{font-size:12px;color:var(--rose);border:1px solid rgba(242,167,195,.3);border-radius:99px;padding:2px 9px}
 label.agree{display:flex;gap:10px;margin:14px 0 0;color:var(--soft);font-size:14px;cursor:pointer}
@@ -107,31 +105,28 @@ label.agree input{accent-color:var(--violet);width:17px;height:17px;margin-top:2
 .words span{margin-right:10px} .words .big{color:var(--violet);font-size:19px} .words .mid{color:var(--soft)}
 .red{color:var(--red)} .amber{color:var(--amber)} .ok{color:var(--teal)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.mem{position:relative;padding:4px 0 14px}
+.mem{position:relative;padding:0 0 14px}
 .mem+.mem{border-top:1px solid var(--line);padding-top:16px}
-.mem input,.mem textarea{width:100%;background:transparent;border:0;outline:none;color:var(--ink);font-family:var(--serif)}
-.mem input{font-size:21px;padding:2px 36px 4px 0}
-.mem textarea{min-height:84px;resize:vertical;font-size:17px;line-height:1.55}
+.mem input,.mem textarea,.campus select{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;outline:none;color:var(--ink);font-family:var(--serif);padding:11px 14px}
+.mem input{font-size:19px}
+.mem textarea{min-height:96px;resize:vertical;font-size:17px;line-height:1.5}
+.mem input:focus,.mem textarea:focus,.campus select:focus{border-color:var(--violet)}
 .mem input::placeholder,.mem textarea::placeholder{color:#605d80}
 .mem input:focus-visible,.mem textarea:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}
 .mem .count{font-size:12px;color:var(--faint)}
-.mem .drop-it{position:absolute;top:2px;right:0;background:none;border:0;color:var(--faint);font-size:20px;cursor:pointer;line-height:1}
+.mem .drop-it{position:absolute;top:0;right:0;background:none;border:0;color:var(--faint);font-size:20px;cursor:pointer;line-height:1}
 .mem .drop-it:hover{color:var(--rose)}
 .found .ok{color:var(--teal);border-color:rgba(143,227,216,.3)}
 .found .amber{color:var(--amber);border-color:rgba(243,201,122,.3)}
 .found .quiet{color:var(--faint);border-color:var(--line)}
 fieldset.agreements{border:0;margin:0;padding:0}
 fieldset.agreements[hidden]{display:none}
-.howto{border:1px solid var(--line);border-radius:16px;padding:14px 18px 12px;margin:0 0 18px;background:rgba(255,255,255,.02)}
-.howto .k{margin:0 0 8px}
-.howto .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.howto .pair div{font-family:var(--serif);font-size:15.5px;line-height:1.45;padding:10px 12px;border-radius:12px}
-.howto .story{background:rgba(242,167,195,.07);color:var(--soft)}
-.howto .lesson{background:rgba(143,227,216,.08);color:var(--ink)}
-.howto small{display:block;font-family:var(--sans);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin-bottom:3px}
-.howto p.small{margin:10px 0 0}
-.mem .f{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin:6px 0 2px}
-.mem .wrong{box-shadow:inset 3px 0 0 var(--rose);padding-left:10px;border-radius:2px}
+.howto{margin:-8px 0 16px;font-size:14px;color:var(--soft)}
+.mem .f,.campus label{display:block;font-size:13px;font-weight:600;color:var(--soft);margin:12px 0 6px}
+.mem .f:first-of-type{margin-top:0}
+.mem .wrong,.mem .wrong:focus{border-color:var(--rose)}
+.mem .wrong:focus-visible{outline-color:var(--rose)}
+.mem:only-child .drop-it{display:none}
 .found .tip{color:var(--rose);border-color:rgba(242,167,195,.35);font-size:13px;padding:4px 11px}
 .btn.waiting{opacity:.6;box-shadow:none}
 .found .tip button{background:none;border:0;border-left:1px solid rgba(242,167,195,.35);margin-left:10px;padding:0 0 0 10px;color:var(--teal);font:inherit;text-decoration:underline;cursor:pointer}
@@ -139,9 +134,6 @@ fieldset.agreements[hidden]{display:none}
 .care[hidden],.howto[hidden]{display:none}
 .care b{color:var(--gold);font-weight:600}
 .care p{margin:0}.care p+p{margin-top:8px;color:var(--soft)}
-.scrub .preview{font:16px/1.55 var(--serif);color:var(--soft);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:8px 0 0;max-height:160px;overflow:auto}
-.scrub .preview div+div{margin-top:6px}
-.scrub .preview b{color:var(--gold);font-weight:400}
 #gate p.amber{flex-basis:100%;margin:0;font-size:14px}
 #upload .card{padding-bottom:0}
 #form .gate{position:sticky;bottom:0;z-index:2;margin:20px -40px 0;padding:16px 40px 22px;background:rgba(14,14,32,.96);border-top:1px solid var(--line);backdrop-filter:blur(8px)}
@@ -173,14 +165,15 @@ fieldset.agreements[hidden]{display:none}
 .picked{margin-top:22px}
 .picked h3{font-family:var(--serif);font-weight:400;font-size:24px;margin:0 0 10px}
 .picked .actions{margin-top:16px}
-.campus{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;font-size:14px;color:var(--soft)}
+.campus{margin-top:4px}
+.campus label span{font-weight:400;color:var(--faint)}
 .campus[hidden]{display:none}
-.campus select{background:rgba(12,12,28,.9);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:8px 14px;font:15px var(--sans)}
+.campus select{font:16px var(--sans);background-color:rgba(12,12,28,.9)}
 .challenge{margin-top:18px}
 @media(max-width:760px){header{padding:0 12px}header .mark{display:none}header nav button{padding:7px 8px;font-size:12.5px}#calm{display:none}
   .board button{grid-template-columns:90px 1fr 70px;gap:10px}.ask{flex-wrap:wrap}.ask .btn{flex:1}
   #home{justify-content:center;align-items:flex-end;padding-bottom:40px}#home .intro{margin:0;text-align:center}.actions{justify-content:center}
-  .flow,.stats{grid-template-columns:1fr 1fr}.howto .pair{grid-template-columns:1fr}#form .gate{margin:20px -24px 0;padding:14px 24px 18px}.install{grid-template-columns:1fr;gap:10px}.card{padding:24px}}
+  .flow,.stats{grid-template-columns:1fr 1fr}#form .gate{margin:20px -24px 0;padding:14px 24px 18px}.install{grid-template-columns:1fr;gap:10px}.card{padding:24px}}
 @media (prefers-reduced-motion:reduce){.view,.voice{transition:none}}
 </style>
 </head>
@@ -222,36 +215,23 @@ fieldset.agreements[hidden]{display:none}
     <div id="form">
       <p class="k">Upload</p>
       <h2>Share what a relationship taught you.</h2>
-      <p class="sub">Write it as advice anyone could use, in 40 words or fewer. Everything you send is public.</p>
-      <div class="howto">
-        <p class="k">From a story to a lesson</p>
-        <div class="pair">
-          <div class="story"><small>Your story: keep it to yourself</small>“When my ex and I used to fight…”</div>
-          <div class="lesson"><small>The lesson: share this</small>“After a fight, wait until both of you are calm before you talk it through.”</div>
-        </div>
-        <p class="small">Use “you”, or no person at all, never I or we. Leave out names, places, dates, numbers and links.</p>
-      </div>
+      <p class="sub">One piece of advice anyone could use, in 40 words or fewer. Everything you send is public.</p>
+      <p class="howto">Write the lesson, not the story: no I or we, and no names, places, dates or links.</p>
       <div class="care" id="care" hidden role="note" aria-live="polite">
         <p><b>If someone has hurt you or you feel unsafe, it is not your fault, and you deserve support.</b> In the US, the National Domestic Violence Hotline is free and confidential, day and night: call 1-800-799-7233, text START to 88788, or chat at <a href="https://www.thehotline.org/" target="_blank" rel="noopener">thehotline.org</a>. In an emergency, call 911.</p>
         <p>You do not have to share anything here. If you do, write what you would tell a friend, for example: “If a partner hits you during an argument, it is never your fault. Get somewhere safe and reach out for support.” Nothing on this page is sent until you press Send.</p>
       </div>
       <div class="drop" id="drop">
         <div id="list"></div>
+        <div class="campus" id="campusRow" hidden>
+          <label for="campus">Campus <span>(optional, for the campus challenge)</span></label>
+          <select id="campus"><option value="">No campus</option></select>
+        </div>
         <div class="row">
-          <button class="linkbtn" type="button" id="add">Add another lesson</button>
-          <span class="small">Have lessons in .json files? Drop them here, or <button class="linkbtn" type="button" id="pick">choose them</button><input type="file" id="file" accept=".json,application/json,.txt,.md,text/plain" multiple hidden></span>
+          <button class="linkbtn small" type="button" id="add">Add another lesson</button>
+          <button class="linkbtn small" type="button" id="pick">Upload a .json file</button><input type="file" id="file" accept=".json,application/json,.txt,.md,text/plain" multiple hidden>
         </div>
         <div class="files" id="files" aria-live="polite"></div>
-      </div>
-      <div class="campus" id="campusRow" hidden>
-        <label for="campus">Your campus, for the campus challenge</label>
-        <select id="campus"><option value="">No campus</option></select>
-        <span class="small">Optional. Only the campus is stored with your lessons.</span>
-      </div>
-      <div class="scrub" id="scrub">
-        <p class="k" style="margin:0">What will be public</p>
-        <div class="preview" id="clean"></div>
-        <p class="small" style="margin:8px 0 0">These exact words go into a public GitHub issue. The bot checks them again there, and a person reads every word before they join the shared memory.</p>
       </div>
       <fieldset class="agreements"><legend class="sr">Before you send</legend><div id="agree"></div></fieldset>
       <div id="human"></div>
@@ -509,7 +489,7 @@ let mems=[blank()],plan={send:[],errors:[]},ready=false,sending=false,token="",r
 const list=$("#list"),drop=$("#drop");
 function render(){list.textContent="";mems.forEach((m,i)=>list.append(editor(m,i+1)));check();}
 function editor(m,n){
-  const title=el("input",{type:"text",placeholder:"For example: After a fight",autocomplete:"off",id:`title-${n}`});
+  const title=el("input",{type:"text",placeholder:"For example: After a fight",autocomplete:"off",id:`title-${n}`,maxlength:"80"});
   const text=el("textarea",{placeholder:"For example: After a fight, wait until both of you are calm before you talk it through.",id:`text-${n}`});
   const x=el("button",{type:"button",class:"drop-it","aria-label":`Remove lesson ${n}`,text:"×"});
   const count=el("span",{class:"count"}),found=el("div",{class:"found"});
@@ -565,9 +545,10 @@ async function check(){
     if(m.state==="half")f.append(chip(m.clean.title?"add the lesson":"add a title","quiet"));
     if(m.state==="bad")m.issues.forEach(p=>f.append(issueChip(m,p)));
     if(m.state==="left")f.append(chip(m.note,"amber"));
-    if(m.state==="good")f.append(chip("passes the automatic checks","ok"));}
+    if(m.state==="good")f.append(chip("passes the automatic checks","ok"));
+    if(/\?\s*$/.test(m.clean.text)){const c=chip("This reads like a question. A lesson is advice for others. To get advice, ","quiet");
+      const b=el("button",{type:"button",class:"linkbtn",text:"ask on Use it"});b.onclick=()=>{$("#q").value=m.clean.text;go("download");ask(m.clean.text);};c.append(b);f.append(c);}}
   const bad=mems.some(m=>m.state==="bad");
-  const sc=$("#scrub");sc.classList.toggle("on",plan.send.length>0&&!bad);const pv=$("#clean");pv.textContent="";plan.send.forEach(m=>pv.append(el("div",{},el("b",{text:m.title}),document.createTextNode(" "+m.text))));
   ready=plan.send.length>0&&!bad&&!half&&!plan.errors.length;
   gate();
 }
@@ -612,13 +593,13 @@ function gate(){
   sendButton.classList.toggle("waiting",!canSend());
   sendButton.textContent=sending?"Sending…":VIA_RELAY?"Send to the registry":"Send through GitHub";
   problemsNote.textContent=plan.errors.join(" ");
-  hint.textContent=!ready?(mems.some(m=>m.state==="bad")?"Fix what is marked, then send.":""):
+  hint.textContent=!ready?"":
     VIA_RELAY?(agreed()?"The registry's bot opens a public issue for you, so no account is shown.":"Tick the three statements, then send."):
     "Next, GitHub opens with your lesson filled in: tick its three boxes and press Create. The issue shows your GitHub account.";
 }
 function explain(){ // say the first thing to fix, and put the cursor there
   const first=mems.find(m=>m.state==="bad"||m.state==="half");let msg,at=null;
-  if(first&&first.state==="bad"){msg=advice(first.issues[0]);at=/^title/.test(first.issues[0])?first.node.title:first.node.text;}
+  if(first&&first.state==="bad"){const t=/^title/.test(first.issues[0]);msg=`Fix the ${t?"title":"lesson"} first: the pink note under it says how.`;at=t?first.node.title:first.node.text;}
   else if(first){msg=first.clean.title?"Add the lesson under the title.":"Add a short title.";at=first.clean.title?first.node.text:first.node.title;}
   else if(!plan.send.length){msg=mems.some(m=>m.state==="left")?"These lessons are already shared, so there is nothing new to send.":"Write a lesson first.";
     if(!mems.some(m=>m.state==="left"))at=mems[0].node.title;}
