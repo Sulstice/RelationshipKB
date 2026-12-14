@@ -1,5 +1,7 @@
 # MemoryKB explainer: a 3-minute film made in Claude Motion (16:9, MP4)
 
+> **Written before the Secrets pivot.** This film explains the registry through its six seed lessons, which are about research, not relationships. Its numbers, such as the 0.991 match and the refit from 6 to 7 memories, are computed from those lessons. Rewrite it for relationships once relationship secrets are approved into the registry, so its numbers stay true.
+
 > **For you, before you paste. Claude can skip this box.**
 > 1. Start a new chat on claude.ai (web or desktop). Do not use claude.ai/design. That site closes on December 14, 2026.
 > 2. In the message box, choose Output > Motion, or type /motion. If Motion is not on your plan, choose Output > Slides instead and follow "Fallback A" in section 7.
