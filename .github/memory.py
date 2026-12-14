@@ -232,32 +232,41 @@ def vocabulary(texts: list[str]) -> tuple[list[str], Counter]:
     return sorted(sorted(frequency, key=lambda w: (-frequency[w], w))[:MAX_TERMS]), frequency
 
 
-def apart(texts: dict[str, tuple[str, str]], blame: list[str]) -> list[str]:
+def label(memory: dict) -> str:
+    """How a message names another memory: by its id and title, which global.memory keeps too, so the web page,
+    which has no memories/ folder, names it the same way the bot does."""
+    return f'memory {fingerprint(memory["text"])} ("{memory["title"]}")'
+
+
+def apart(texts: dict[str, tuple[str, str, str]], blame: list[str]) -> list[str]:
     """Past MAX_RANK memories, or MAX_TERMS words, the embedding layer keeps only its main directions. If a chain
     of shared words links every memory to every other, the first direction gives each memory a positive weight
     (Perron-Frobenius), so none is lost. ``texts`` maps where each memory is to its file and text. Returns an error
     for each memory outside the largest linked group; one in a file that was already there is blamed on ``blame``,
-    the new files, because they made the registry this large."""
-    vocab, parent = set(vocabulary([text for _, text in texts.values()])[0]), {}
+    the new files, because they made the registry this large. ``texts`` values are (file, text, label). Between groups of
+    the same size, the largest is the one with the smallest id, so the answer does not depend on file names."""
+    vocab, parent = set(vocabulary([text for _, text, _ in texts.values()])[0]), {}
 
     def find(x: str) -> str:
         while parent.setdefault(x, x) != x:
             parent[x] = x = parent[parent[x]]
         return x
-    for where, (_, text) in texts.items():
+    for where, (_, text, _) in texts.items():
         find(where)
         for word in set(tokenize(text)) & vocab:
             parent[find(where)] = find(" " + word)  # a word starts with a space, so it is never taken for a memory
-    size = Counter(find(where) for where in texts)
-    main, errors = max(size, key=size.get), []
-    for where, (name, _) in texts.items():
+    size, smallest = Counter(find(where) for where in texts), {}
+    for where, (_, text, _) in texts.items():
+        smallest[find(where)] = min(smallest.get(find(where), fingerprint(text)), fingerprint(text))
+    main, errors = min(size, key=lambda group: (-size[group], smallest[group])), []
+    for where, (name, _, named) in texts.items():
         if find(where) == main:
             continue
         if name in blame or not blame:
             errors.append(f"{where}: text shares no word with the rest of the memories, even through other memories, "
                           "so the embedding layer may lose it; use more common words")
         else:
-            errors += [f"{FOLDER}/{b}: with these memories, {where} shares no word with the rest of the memories, "
+            errors += [f"{FOLDER}/{b}: with these memories, {named} shares no word with the rest of the memories, "
                        "so global.memory cannot be built; a maintainer must reword it first" for b in blame]
     return errors
 
@@ -272,7 +281,7 @@ def check(root: Path, new: set[str] | None = None, author: str | None = None) ->
             uploads[path.name] = read_upload(path)
         except ValueError as e:
             errors.append(f"{FOLDER}/{safe(path.name)}: {e}")
-    seen, vectors, texts = {}, {}, {}
+    seen, vectors, texts, ids, names = {}, {}, {}, {}, {}
     for name in sorted(uploads, key=lambda n: (n in new, n)):  # existing files first, so a copy is blamed on the new one
         for i, m in enumerate(uploads[name], start=1):
             where = f"{FOLDER}/{name} memory {i}"
@@ -281,9 +290,9 @@ def check(root: Path, new: set[str] | None = None, author: str | None = None) ->
             if fp in seen:  # the build keeps one copy; only a new copy is an error
                 (errors if name in new else warnings).append(f"{where}: the same memory is already in {seen[fp]}")
             else:
-                seen[fp], texts[where] = where, (name, m["text"])
-            vectors[where] = word_vector(m["text"])
-    if len(texts) > MAX_RANK or len(vocabulary([text for _, text in texts.values()])[1]) > MAX_TERMS:
+                seen[fp], texts[where] = where, (name, m["text"], label(m))
+            vectors[where], ids[where], names[where] = word_vector(m["text"]), fp, label(m)
+    if len(texts) > MAX_RANK or len(vocabulary([text for _, text, _ in texts.values()])[1]) > MAX_TERMS:
         errors += apart(texts, sorted(new & set(uploads)))
     login = (author or "").strip().lower()
     for name in sorted(new & set(uploads)):
@@ -292,9 +301,10 @@ def check(root: Path, new: set[str] | None = None, author: str | None = None) ->
             if len(login) >= 3 and re.search(rf"(?<![a-z0-9]){re.escape(login)}(?![a-z0-9])", f"{m['title']} {m['text']}".lower()):
                 warnings.append(f"{where}: contains the author's account name; check that it does not point to them")
             warnings += [f"{where}: {c}" for c in cautions(m)]
-            score, other = max(((similarity(vectors[where], v), k) for k, v in vectors.items() if k != where), default=(0.0, ""))
-            if score >= SIMILAR:
-                warnings.append(f"{where}: almost the same words as {other} (similarity {score:.2f})")
+            # the most similar other memory; a tie goes to the smaller id, so file names never decide it
+            score, _, other = min(((-similarity(vectors[where], v), ids[k], k) for k, v in vectors.items() if k != where), default=(0.0, "", ""))
+            if -score >= SIMILAR:
+                warnings.append(f"{where}: almost the same words as {names[other]} (similarity {-score:.2f})")
     return errors, warnings, sum(len(v) for v in uploads.values())
 
 
@@ -352,7 +362,9 @@ def review(root: Path, offered: list[tuple[str, dict]], author: str | None = Non
 def preview(g: dict, data: str | bytes) -> dict:
     """The bot's answer to a memory file, for a web page that has global.memory, loaded as ``g``, but not memories/.
     The page runs this script in the browser, so nothing leaves it before the person sends the memories. The
-    memories in global.memory stand in for memories/, MAX_PER_FILE to a file."""
+    memories in global.memory stand in for memories/, MAX_PER_FILE to a file, and messages name other memories by id
+    and title, so the answer is the bot's. One case differs: the bot also refuses memories whose file name is taken,
+    which happens only when someone offers again the exact memories of a file whose memories were all taken down."""
     records = [{"title": r["title"], "text": r["text"]} for r in g["records"]]
     try:
         offered = list(enumerate(parse_memories(data.encode("utf-8", "surrogatepass") if isinstance(data, str) else data), start=1))
@@ -363,7 +375,7 @@ def preview(g: dict, data: str | bytes) -> dict:
         (root / FOLDER).mkdir()
         for start in range(0, len(records), MAX_PER_FILE):
             (root / FOLDER / f"registry-{start // MAX_PER_FILE + 1:05d}.json").write_text(
-                json.dumps(records[start:start + MAX_PER_FILE]), encoding="utf-8")
+                json.dumps(records[start:start + MAX_PER_FILE], ensure_ascii=False), encoding="utf-8")
         r = review(root, [(f"memory {j}", m) for j, m in offered])
     return {"ok": not r["errors"], "memories": r["memories"], "errors": r["errors"], "warnings": r["warnings"], "repeats": r["repeats"]}
 
@@ -662,10 +674,9 @@ def stats_block(s: dict) -> str:
         shield = lambda text: urllib.parse.quote(str(text).replace("-", "--").replace("_", "__"))
         return f'<img alt="{label}: {value}" src="https://img.shields.io/badge/{shield(label)}-{shield(value)}-{color}">'
     return ('<p align="center">\n' + "\n".join([badge("memories", s["memories"], "0f766e"), badge("submissions", s["submissions"], "4338ca"),
+                                                 badge("words indexed", s["words"], "0e7490"),
                                                  badge("embedding", f"{s['dimensions']} dimensions", "7c3aed"),
-                                                 badge("global.memory", f"{s['kilobytes']} KB", "475569")]) + "\n</p>\n\n"
-            "| Memories | Submissions | Words indexed | Dimensions | Size |\n| ---: | ---: | ---: | ---: | ---: |\n"
-            f"| {s['memories']} | {s['submissions']} | {s['words']} | {s['dimensions']} | {s['kilobytes']} KB |\n")
+                                                 badge("global.memory", f"{s['kilobytes']} KB", "475569")]) + "\n</p>\n")
 
 
 def rules_module() -> str:
@@ -761,7 +772,7 @@ def selftest() -> None:
         (a / OUTPUT).write_bytes(build_bytes(a))
         g = load(a / OUTPUT)
         assert search(g, "which small test could change a decision")[0][1]["title"] == "Smallest test" and verify(a)[0]
-        assert "| 3 | 1 |" in stats_block(stats(a)) and "submissions-1-" in stats_block(stats(a))
+        assert 'alt="memories: 3"' in stats_block(stats(a)) and "submissions-1-" in stats_block(stats(a))
         rows = [json.loads(line) for line in export(g, "jsonl").splitlines()]
         assert [r["id"] for r in rows] == g["ids"] and all(len(r["vector"]) == g["k"] for r in rows)
         assert max(abs(x - y) for x, y in zip(unit(g, good[0]["text"]), rows[[r["title"] for r in rows].index("Smallest test")]["vector"])) < 1e-6
@@ -770,11 +781,13 @@ def selftest() -> None:
         assert "'=SUM" in export({"records": [{"id": "x", "title": "=SUM", "text": "Check it."}], "vectors": [[1.0]]}, "csv")
         # a web page with only global.memory gets the answer the bot gives with memories/
         offer = lambda memories: [(f"memory {j}", m) for j, m in enumerate(memories, start=1)]
-        for memories in (good[3:6], good[1:4], [{"title": "Mail", "text": bad["an email address"]}] + good[4:5]):
+        near = {"title": "Smallest", "text": "Choose the smallest test whose result could change a decision."}
+        for memories in (good[3:6], good[1:4], [{"title": "Mail", "text": bad["an email address"]}] + good[4:5], [near]):
             page, bot = preview(g, json.dumps(memories)), review(a, offer(memories))
             assert [page[k] for k in ("memories", "errors", "warnings", "repeats")] == [bot[k] for k in ("memories", "errors", "warnings", "repeats")]
             assert page["ok"] == (not bot["errors"]), page
         assert preview(g, json.dumps(good[3:6]))["ok"] and not preview(g, json.dumps(good[:1]))["ok"]
+        assert f'almost the same words as memory {fingerprint(good[0]["text"])} ("Smallest test")' in preview(g, json.dumps([near]))["warnings"][0]
         assert "JSON list" in preview(g, "[]")["errors"][0] and "not valid" in preview(g, "[\ud83d]")["errors"][0]
 
         # verify accepts rounding and refuses tampering; a reader refuses malformed files
@@ -902,8 +915,12 @@ def selftest() -> None:
         (a / FOLDER / "more.json").write_text(steps(50))
         (a / FOLDER / "cold.json").write_text(json.dumps([{"title": "Cold starts", "text": "Benchmark cold starts."}]))
         assert not check(a)[0], f"up to {MAX_RANK} memories, a memory may share no word with the others"
+        (a / OUTPUT).write_bytes(build_bytes(a))
+        cold = f'memory {fingerprint("Benchmark cold starts.")} ("Cold starts")'
+        page, bot = preview(load(a / OUTPUT), steps(100)), review(a, [(f"memory {j}", m) for j, m in enumerate(json.loads(steps(100)), 1)])
+        assert page["errors"] == bot["errors"] and f"with these memories, {cold} shares no word" in page["errors"][0], (page, bot)
         (a / FOLDER / "last.json").write_text(steps(100))
-        assert any(e.startswith(f"{FOLDER}/last.json: with these memories, {FOLDER}/cold.json memory 1 shares no word")
+        assert any(e.startswith(f"{FOLDER}/last.json: with these memories, {cold} shares no word")
                    for e in check(a, {"last.json"})[0]), "an old memory cut off by new ones is blamed on the new file"
         assert any(e.startswith(f"{FOLDER}/cold.json memory 1: text shares no word") for e in check(a)[0])
         (a / FOLDER / "cold.json").unlink()
