@@ -3,8 +3,8 @@
 <p align="center"><b>Dating advice from real people, with every person removed.</b></p>
 
 <p align="center">
-<a href="https://sensein.github.io/RelationshipKB/#upload">Share a lesson</a> ·
-<a href="https://sensein.github.io/RelationshipKB/#download">Download for your AI</a> ·
+<a href="https://sensein.group/RelationshipKB/#upload">Share a lesson</a> ·
+<a href="https://sensein.group/RelationshipKB/#download">Download for your AI</a> ·
 <a href="#algorithm">How it works</a>
 </p>
 
@@ -20,77 +20,52 @@
 
 ## Introduction
 
-Everyone who dates learns things the hard way: what to put in a profile, where to go on a first date, how fast to text back, how to say no. Those lessons usually stay private, mixed up with the people they came from.
+RelationshipKB is a free, open collection of short dating lessons. People share what dating taught them, and names and personal details stay out. Anyone can read the lessons or give them to an AI assistant.
 
-RelationshipKB keeps the lessons and leaves out the people. Anyone can share what dating taught them as a short lesson, like these:
+Some example lessons:
 
-> **First dates.** Pick a short first date in a public place, so either person can leave easily.
->
-> **Texting.** Match the other person's pace of replies before deciding they have lost interest.
->
-> **Saying no.** A clear and kind no is better than slowly fading away.
+- **First dates:** Pick a short first date in a public place, so either person can leave easily.
+- **Texting:** Match the other person's pace of replies before deciding they have lost interest.
+- **Saying no:** A clear and kind no is better than slowly fading away.
 
-A bot checks every lesson, a person reads it, and it joins one open file, `global.memory`, that anyone can read and any AI assistant can use.
-
-**Why open?** Dating advice often rests on stereotypes, like *Men Are from Mars, Women Are from Venus*, yet a large study found that men and women mostly do not fall into separate groups. Dating apps such as Tinder, Bumble and Hinge know a lot about modern dating, but they keep their data private. Here, every lesson is public and every number can be checked.
-
-**Use it with your AI.** On the [web page](https://sensein.github.io/RelationshipKB/#download), press **Download for your AI** and attach the file to ChatGPT, Claude, Gemini or another assistant. Or from a copy of this repository:
-
-```bash
-python3 .github/memory.py export --format markdown > relationshipkb.md     # every lesson, for an AI
-python3 .github/memory.py search "where to go on a first date"           # the closest lessons
-```
-
-The file tells your AI to treat each lesson as advice to weigh, never as a fact about a person. The registry starts with six lessons the maintainers wrote while building it, which are about research, not dating. Dating lessons appear as people share them.
+The collection is brand new. Its first six lessons are test lessons about research, so the dating lessons start with you.
 
 ## Algorithm
 
-A lesson takes five steps, and each one is a fixed program that anyone can run again.
+1. You write a lesson.
+2. A bot checks it for names, contact details, dates and other personal details.
+3. A person reads it and approves it.
+4. The lesson is added to one file, `global.memory`. The file turns each lesson into numbers, so a computer can find the lessons closest to a question.
 
-1. **Check.** The bot refuses emails, links, phone numbers, @handles, long numbers, dates, two capitalized words in a row, "I" or "we", placeholders such as `[NAME]`, and words aimed at an AI. It leaves out lessons already shared.
-2. **Approve.** A maintainer reads every lesson and adds the `approved` label.
-3. **Store.** The bot saves the approved lessons in `memories/`.
-4. **Build.** The bot rebuilds `global.memory`. It counts the words in each lesson, weights rare words more than common ones, weight = count × (1 + ln((1 + n) / (1 + d))) for n lessons, d of which hold the word, and squeezes the counts into at most 128 numbers with a singular value decomposition. Each lesson becomes an arrow of length 1.
-5. **Search.** A question becomes an arrow the same way, and the lessons that point closest to it answer.
-
-Every build on the same libraries is identical, byte for byte, and `python3 .github/memory.py verify` checks a copy on any machine.
-
-**The privacy proof.** `build` reads only the lessons people share. So two people with different dating lives who share the same lessons produce the same file: it reveals nothing about you beyond what you shared. The proof does not make a lesson safe. If a lesson points to you or someone you dated, the file does too, which is why a bot and a person check every one. The paper in [`paper/`](paper/) gives the full proof.
+Only the lessons people share go into the file, so it cannot reveal anything else about them. The [paper](paper/) explains the method and proves this.
 
 ## Contribution
 
-**Write** one thing dating taught you, as advice anyone could follow:
+**Share a lesson**
 
-- a `title` of at most 8 words and a `text` of at most 40 words;
-- no "I" or "we", and no story;
-- no names, places, dates, numbers, links or handles;
-- nothing that could point to a match, a date or an ex.
+1. Open the [web page](https://sensein.group/RelationshipKB/#upload).
+2. Write a short title and one lesson of 40 words or fewer.
+3. Keep it general: no "I" or "we", and no names, places, dates, numbers or links.
+4. Press **Send through GitHub**. On GitHub, tick the three boxes and press **Create**. You need a free GitHub account.
 
-**Send** it the easy way, on the [web page](https://sensein.github.io/RelationshipKB/#upload). It checks your lessons in the browser with the bot's own rules, then opens a GitHub issue with them filled in. Or paste a JSON list into the [issue form](https://github.com/sensein/RelationshipKB/issues/new?template=add-memories.yml):
+Everything you share is public, so never write about a specific person. To remove a lesson, use **Report a vulnerability** on the Security tab.
 
-```json
-[
-  {"title": "Profiles", "text": "Show what a normal weekend looks like, not only the best day of the year."},
-  {"title": "Listen first", "text": "Ask what your partner needs before you offer a fix."}
-]
-```
+**Use the lessons**
 
-To check a file yourself first, with Python 3.10 or later:
+On the [web page](https://sensein.group/RelationshipKB/#download), press **Download for your AI** and attach the file to ChatGPT, Claude, Gemini or another assistant.
+
+**From the command line**
 
 ```bash
-curl -sO https://raw.githubusercontent.com/sensein/RelationshipKB/main/.github/memory.py
-python3 memory.py check lessons.json
+python3 .github/memory.py check lessons.json                # check your lessons before you share them
+python3 .github/memory.py search "where to go on a first date"
+python3 .github/memory.py export --format markdown > relationshipkb.md
 ```
 
-The bot answers on the issue, and once a maintainer approves, your lessons join `global.memory`.
-
-**Before you send.** Everything you send is public at once, including your GitHub account on the issue. The people you dated never agreed to be in it, and the checks catch shapes such as emails, not meaning. Share a few general lessons, not your dating history. To take a lesson back, use **Report a vulnerability** on the Security tab and give its id; do not open a public issue.
-
-Maintainers: see [`.github/MAINTAINING.md`](.github/MAINTAINING.md). To share without a GitHub account, a maintainer can set up the relay in [`web/README.md`](web/README.md).
+Maintainers: see [`.github/MAINTAINING.md`](.github/MAINTAINING.md).
 
 ## Acknowledgements
 
-- Thank you to everyone who shares a lesson. Lessons credit no one, on purpose: they are in the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), so credit can never become a way to name someone.
-- RelationshipKB runs on Python and numpy, and the web page checks lessons with the bot's own rules, tested against the script.
-- Generative AI helped build it: Perplexity Computer built the first prototype, and Claude Code wrote much of the code and documentation. The authors set the design and take responsibility for all of it.
-- The code is under the [MIT license](LICENSE). To cite RelationshipKB, cite the paper in [`paper/`](paper/), which uses the project's former name, MemoryKB.
+- The lessons are in the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/), and the code is under the [MIT license](LICENSE).
+- Generative AI helped build this project. Perplexity Computer built the first prototype, and Claude Code wrote much of the code and documentation. The authors take responsibility for all of it.
+- To cite RelationshipKB, cite the [paper](paper/), which uses the project's former name, MemoryKB.
