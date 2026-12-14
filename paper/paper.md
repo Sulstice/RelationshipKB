@@ -25,7 +25,7 @@ People learn hard lessons about relationships: how to argue fairly, when to apol
 
 # Statement of need
 
-Popular advice about relationships often rests on stereotypes. *Men Are from Mars, Women Are from Venus* [@gray1992mars] made famous the idea that the sexes love and argue as if from different planets, yet a reanalysis of sex differences across many psychological attributes found that men and women mostly do not form distinct groups [@carothers2013earth]. Much evidence about modern dating sits inside apps. Studies have asked why people use Tinder [@sumter2017tinder], how Bumble's software encodes gender [@bivens2018bumble], and, with a Hinge co-author, what predicts a match in hundreds of millions of candidate pairs [@levy2019polar]. Their data stay private. Sharing raw stories is risky: they involve partners who never agreed, and a few ordinary attributes can single out a person [@sweeney2000simple]. The gist of an experience is what is worth sharing [@reyna1995fuzzy]. MemoryKB serves researchers of relationships and privacy, and anyone wanting an open base of relationship lessons.
+Popular advice about relationships often rests on stereotypes. *Men Are from Mars, Women Are from Venus* [@gray1992mars] made famous the idea that the sexes love and argue as if from different planets, yet a reanalysis of sex differences across many psychological attributes found that men and women mostly do not form distinct groups [@carothers2013earth]. Studies of dating apps have asked why people use Tinder [@sumter2017tinder], how Bumble's software encodes gender [@bivens2018bumble], and, with a Hinge co-author, what predicts a match in hundreds of millions of candidate pairs [@levy2019polar]. Their data stay private. Sharing raw stories is risky: they involve partners who never agreed, and a few ordinary attributes can single out a person [@sweeney2000simple]. The gist is what is worth sharing [@reyna1995fuzzy]. MemoryKB serves researchers of relationships and privacy, and anyone wanting an open base of relationship lessons.
 
 # State of the field
 
@@ -33,7 +33,7 @@ Advice books, forums and dating apps hold relationship knowledge, but none offer
 
 # Software design
 
-When an issue is opened or edited, a workflow checks the offered lessons with the default branch's script, which an issue cannot change, and replies with the result and a digest of the memories. When a maintainer adds the `approved` label, the workflow adds exactly the memories with that digest to `memories/` and rebuilds `global.memory`.
+A workflow checks each issue's lessons with the default branch's script, which an issue cannot change, and replies with the result and a digest. When a maintainer adds the `approved` label, it stores exactly the memories with that digest in `memories/` and rebuilds `global.memory`.
 
 The embedding layer is latent semantic analysis [@deerwester1990indexing], fitted on the memories' text alone. For $n$ memories, keep at most the 4096 words found in the most memories, let $c_{ij}$ count word $j$ in memory $i$, and let $d_j$ count the memories that contain word $j$. Then
 $$x_{ij} = c_{ij}\left(1 + \ln\frac{1+n}{1+d_j}\right), \qquad X = U\Sigma V^\top, \qquad z_i = \frac{B x_i}{\lVert B x_i \rVert},$$
@@ -49,7 +49,7 @@ So, given $O$, $P \to S \to G$ is a Markov chain, and $I(P;G \mid O) \le I(P;S \
 
 # Research impact statement
 
-The registry gives research on relationships and privacy a reproducible public baseline, one file that a short script rebuilds byte for byte on the same numerical libraries, with the claims above covered by a self-test. A first trial, on an earlier version built for AI assistants' memories, shaped the design: its AI drafting step turned 378 records that one author exported from two assistants into 308 candidate lessons, and 191 survived near-copy merging and the automatic checks, yet its final review still rated their combined re-identification risk high. So the registry keeps a person in the loop and asks for a few general lessons, not a whole history.
+The registry gives research on relationships and privacy a reproducible public baseline: one file that a short script rebuilds byte for byte on the same numerical libraries, with a self-test for the claims above. A first trial, on an earlier version built for AI assistants' memories, shaped the design: its AI drafting step turned 378 records that one author exported from two assistants into 308 candidate lessons, and 191 survived near-copy merging and the automatic checks, yet its final review still rated their combined re-identification risk high. So the registry keeps a person in the loop and asks for a few general lessons, not a whole history.
 
 # AI usage disclosure
 
