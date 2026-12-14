@@ -3,6 +3,8 @@ name: paper
 # Builds the paper's PDF in the Journal of Open Source Software format and saves it as paper/paper.pdf,
 # so it can be read on GitHub. The build runs a third-party action, so that job can only read the repository;
 # a second job saves the PDF. A push made with the workflow's own token starts no new run, so this cannot loop.
+# Only the default branch saves the PDF. On other branches the build is a check, and the PDF is attached to the
+# run: if every branch saved its own build, two branches would always conflict over paper/paper.pdf.
 
 on:
   push:
@@ -35,6 +37,7 @@ jobs:
 
   save:
     needs: paper
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     permissions:
       contents: write

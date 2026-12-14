@@ -80,7 +80,7 @@ index.html                     the web page, published at https://sensein.github
 .github/memory.py              the one script: check, intake, build, verify, search, export, embed, rules, stats, test
 .github/ISSUE_TEMPLATE/        the Add memories form
 .github/workflows/memory.yml   tests, checks each issue, adds approved memories, rebuilds global.memory
-.github/workflows/paper.yml    builds the paper's PDF and saves it in paper/
+.github/workflows/paper.yml    builds the paper's PDF; on main it saves it in paper/
 .github/workflows/pages.yml    tests the page against the bot, then publishes it
 web/                           the page's checks and global.memory reader, the relay that opens issues for it, the tests, and two prompts
 paper/                         the paper for the Journal of Open Source Software, and its PDF
