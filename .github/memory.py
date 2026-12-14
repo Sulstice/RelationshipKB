@@ -8,7 +8,7 @@
     python3 .github/memory.py list                    every memory, as Markdown for any agent
     python3 .github/memory.py export --format jsonl   every memory as Markdown, JSON Lines with vectors, or CSV
     python3 .github/memory.py embed "text"            the unit vector of any text, to search the vectors elsewhere
-    python3 .github/memory.py stats [--readme FILE]   what the memory base holds
+    python3 .github/memory.py stats [--readme FILE]   what the memory base holds, campus challenge included
     python3 .github/memory.py test                    the self-test
 
 A memory file is a JSON list of {"title": ..., "text": ...}. global.memory is a dot-memory/0.1
@@ -40,6 +40,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent if HERE.name == ".github" else HERE / "no-registry"  # a lone copy checks files on their own
 FOLDER, OUTPUT = "memories", "global.memory"
+CAMPUSES = "campuses.json"  # the campus challenge: the campuses taking part, and the campus of each approved lesson
+CAMPUS_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
+CAMPUS_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9 .&'-]{0,59}")
+CAMPUS_SECTION = "### Campus"  # the heading the issue form puts above the campus someone typed
 NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,39}\.json")
 MAX_FILE_BYTES, MAX_PER_FILE = 65536, 50  # per memory file, and per issue
 LIMITS = {"title": (8, 80), "text": (40, 320)}  # at most (words, characters)
@@ -272,6 +276,48 @@ def apart(texts: dict[str, tuple[str, str, str]], blame: list[str]) -> list[str]
     return errors
 
 
+def campuses(root: Path) -> dict:
+    """The campus challenge: {"campuses": {id: name}, "lessons": {memory id: campus id}}. Raises ValueError if the
+    file is malformed. A lesson's campus is the only thing stored about where it came from."""
+    path = root / CAMPUSES
+    if not path.is_file():
+        return {"campuses": {}, "lessons": {}}
+    try:
+        data = strict_json(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError) as e:
+        raise ValueError(f"{CAMPUSES}: {e}") from None
+    if (not isinstance(data, dict) or set(data) != {"campuses", "lessons"}
+            or not isinstance(data["campuses"], dict) or not isinstance(data["lessons"], dict)):
+        raise ValueError(f'{CAMPUSES} must be {{"campuses": {{"id": "Name"}}, "lessons": {{"memory id": "campus id"}}}}')
+    for key, name in data["campuses"].items():
+        if not CAMPUS_ID.fullmatch(key) or not isinstance(name, str) or not CAMPUS_NAME.fullmatch(name):
+            raise ValueError(f"{CAMPUSES}: campus {safe(key)} needs an id of lowercase letters, digits and hyphens, and a short plain name")
+    if len({name.lower() for name in data["campuses"].values()}) != len(data["campuses"]):
+        raise ValueError(f"{CAMPUSES}: two campuses have the same name")
+    for fp, key in data["lessons"].items():
+        if not re.fullmatch(r"[0-9a-f]{12}", fp) or key not in data["campuses"]:
+            raise ValueError(f"{CAMPUSES}: lesson {safe(fp)} must be a memory id, and name a campus in the list")
+    return data
+
+
+def write_campuses(root: Path, data: dict) -> None:
+    text = json.dumps({"campuses": data["campuses"], "lessons": dict(sorted(data["lessons"].items()))}, indent=2)
+    (root / CAMPUSES).write_text(text + "\n", encoding="utf-8")
+
+
+def issue_campus(body: str, listed: dict) -> tuple[str, str]:
+    """The campus named in an issue: its id, or "" if it names none or one not in the challenge; and what it said."""
+    if CAMPUS_SECTION + "\n" not in body:
+        return "", ""
+    said = " ".join(body.split(CAMPUS_SECTION + "\n", 1)[1].split("\n### ", 1)[0].split())[:60]
+    if said in ("", "_No response_"):
+        return "", ""
+    for key, name in listed.items():
+        if said.lower() in (key, name.lower()):
+            return key, said
+    return "", said
+
+
 def check(root: Path, new: set[str] | None = None, author: str | None = None) -> tuple[list[str], list[str], int]:
     """Return (errors, warnings, memories). ``new`` names the memory files to look at closely."""
     errors, warnings, new = [], [], set(new or ())
@@ -295,6 +341,12 @@ def check(root: Path, new: set[str] | None = None, author: str | None = None) ->
             vectors[where], ids[where], names[where] = word_vector(m["text"]), fp, label(m)
     if len(texts) > MAX_RANK or len(vocabulary([text for _, text, _ in texts.values()])[1]) > MAX_TERMS:
         errors += apart(texts, sorted(new & set(uploads)))
+    try:
+        challenge = campuses(root)
+        warnings += [f"{CAMPUSES}: lesson {fp} is no longer in {FOLDER}/, so it counts for no campus; remove it"
+                     for fp in sorted(challenge["lessons"]) if not any(ids[k] == fp for k in ids)]
+    except ValueError as e:
+        errors.append(str(e))
     login = (author or "").strip().lower()
     for name in sorted(new & set(uploads)):
         for i, m in enumerate(uploads[name], start=1):
@@ -425,15 +477,36 @@ def intake(root: Path, issue: dict, add: bool = False, expect: str = "") -> tupl
     offered, errors = issue_memories(body)
     if not re.search(r"^- \[[xX]\] .*\bCC0\b", body, re.M):
         errors.append("tick the box that dedicates these memories to the public domain under CC0")
+    try:
+        challenge = campuses(root)
+    except ValueError as e:
+        challenge = {"campuses": {}, "lessons": {}}
+        errors.append(f"{e}; a maintainer must fix it first")
+    campus, said = issue_campus(body, challenge["campuses"])
     r = review(root, offered, (issue.get("user") or {}).get("login"))
     errors += r["errors"]
     if len(errors) > 60:  # a GitHub comment holds at most 65536 characters
         errors[60:] = [f"and {len(errors) - 60} more problems"]
-    memories, digest, name, text = r["memories"], r["digest"], r["name"], r["text"]
+    memories, name, text = r["memories"], r["name"], r["text"]
+    # the label approves the memories and the campus they count for, so a campus changed later needs a new approval
+    digest = sha256(f"{r['digest']} campus {campus}".encode("ascii")) if campus else r["digest"]
     stale = add and not errors and expect != digest
     if add and not errors and not stale:
         (root / FOLDER).mkdir(exist_ok=True)
         (root / FOLDER / name).write_text(text, encoding="utf-8")
+        if campus:
+            challenge["lessons"].update({fingerprint(m["text"]): campus for m in memories})
+            write_campuses(root, challenge)
+    team = challenge["campuses"].get(campus, "")
+    if campus:
+        where = [f"Campus: **{team}**. " + (f"These lessons count for {team} in the campus challenge." if add and not stale
+                                             else f"If approved, these lessons count for {team} in the campus challenge.")]
+    elif said:
+        shown = f"\"{said}\"" if CAMPUS_NAME.fullmatch(said) else "the campus given"  # never an @mention or a link
+        where = [f"Campus: {shown} is not in the campus challenge, so these lessons count for no campus. "
+                 f"A maintainer can add it to `{CAMPUSES}`; then edit this issue to check it again."]
+    else:
+        where = []
     left_out = [f"Left out {r['repeats']} memories that are already in the global memory."] if r["repeats"] else []
     if errors and (issue.get("user") or {}).get("type") == "Bot":  # opened by the relay for the web page: no one can edit it
         reply = ["**The check found problems.** This issue came from the web page, so no one can edit it. Fix the memories "
@@ -441,12 +514,12 @@ def intake(root: Path, issue: dict, add: bool = False, expect: str = "") -> tupl
     elif errors:
         reply = ["**The check found problems.** Edit this issue to fix them, and the check runs again.", ""] + [f"- {e}" for e in errors]
     elif add and not stale:
-        reply = [f"**Added {len(memories)} memories** as `{FOLDER}/{name}`. They are now in `global.memory`. Thank you!"] + left_out
+        reply = [f"**Added {len(memories)} memories** as `{FOLDER}/{name}`. They are now in `global.memory`. Thank you!"] + left_out + where
     else:
         fence = "`" * max(3, 1 + max((len(run) for run in re.findall(r"`+", text)), default=0))
         reply = (["**Not added yet.** These are not the memories in the last check: the issue changed, or some of them "
                   "were added from another issue. Read them below, then add the `approved` label again.", ""] if stale else [])
-        reply += [" ".join([f"**{len(memories)} memories pass the automatic checks.**"] + left_out), "",
+        reply += [" ".join([f"**{len(memories)} memories pass the automatic checks.**"] + left_out)] + (["", *where] if where else []) + ["",
                   "A maintainer reads them next. If they are fine, the maintainer adds the `approved` label, "
                   "and the bot puts exactly these memories into the global memory."]
         reply += (["", "For the maintainer to look at:"] + [f"- {w}" for w in r["warnings"]]) if r["warnings"] else []
@@ -665,9 +738,12 @@ def verify(root: Path) -> tuple[bool, str]:
 def stats(root: Path) -> dict:
     """What the memory base holds. Submissions counts the memory files, one per approved issue. Submissions can be
     anonymous, so the registry counts no people."""
-    g = load(root / OUTPUT)
+    g, challenge = load(root / OUTPUT), campuses(root)
+    ids = {r["id"] for r in g["records"]}  # a lesson taken down no longer counts
+    standings = {name: sum(1 for fp, c in challenge["lessons"].items() if c == key and fp in ids) for key, name in challenge["campuses"].items()}
     return {"memories": len(g["records"]), "submissions": len(list((root / FOLDER).glob("*.json"))),
-            "words": len(g["vocab"]), "dimensions": g["k"], "kilobytes": round((root / OUTPUT).stat().st_size / 1024, 1)}
+            "words": len(g["vocab"]), "dimensions": g["k"], "kilobytes": round((root / OUTPUT).stat().st_size / 1024, 1),
+            "campuses": dict(sorted(standings.items(), key=lambda kv: (-kv[1], kv[0])))}
 
 
 def stats_block(s: dict) -> str:
@@ -677,7 +753,9 @@ def stats_block(s: dict) -> str:
     return ('<p align="center">\n' + "\n".join([badge("memories", s["memories"], "0f766e"), badge("submissions", s["submissions"], "4338ca"),
                                                  badge("words indexed", s["words"], "0e7490"),
                                                  badge("embedding", f"{s['dimensions']} dimensions", "7c3aed"),
-                                                 badge("global.memory", f"{s['kilobytes']} KB", "475569")]) + "\n</p>\n")
+                                                 badge("global.memory", f"{s['kilobytes']} KB", "475569")]) + "\n</p>\n"
+            + ('<p align="center">\n' + "\n".join(badge(name, f"{n} lessons", "be185d") for name, n in s["campuses"].items()) + "\n</p>\n"
+               if s.get("campuses") else ""))
 
 
 def rules_module() -> str:
@@ -904,6 +982,37 @@ def selftest() -> None:
         assert not from_page[0] and "came from the web page" in from_page[1] and "Edit this issue" not in from_page[1], from_page
         assert ATTACHMENT.fullmatch("https://github.com/user-attachments/files/123/lessons.json")
         assert "account name" in " ".join(check(a, {f"{digest[:12]}.json"}, "source")[1])
+
+        # the campus challenge: the label approves a lesson's campus too, and only listed campuses count
+        f = Path(d, "f")
+        (f / FOLDER).mkdir(parents=True)
+        (f / FOLDER / "examples.json").write_text(json.dumps(good[:3]))
+        (f / CAMPUSES).write_text(json.dumps({"campuses": {"mit": "MIT", "harvard": "Harvard"}, "lessons": {}}))
+        calm = json.dumps([{"title": "Calm first", "text": "Wait until both people are calm before you talk it through."}])
+        at = lambda campus: dict(form(calm), body=form(calm)["body"].replace("### Before", f"### Campus\r\n\r\n{campus}\r\n\r\n### Before"))
+        mark = lambda reply: re.search(r"memory-digest: ([0-9a-f]{64})", reply).group(1)
+        ok, mit = intake(f, at("mit"))
+        assert ok and "Campus: **MIT**. If approved, these lessons count for MIT" in mit, mit
+        assert intake(f, at(" MIT "))[1] == mit, "a campus is found by its id or its name"
+        plain, harvard = intake(f, form(calm))[1], intake(f, at("Harvard"))[1]
+        assert len({mark(plain), mark(mit), mark(harvard)}) == 3, "a different campus is a different approval"
+        assert mark(intake(f, at("_No response_"))[1]) == mark(plain) and "Campus" not in intake(f, at("_No response_"))[1]
+        other = intake(f, at("Hogwarts"))
+        assert other[0] and 'Campus: "Hogwarts" is not in the campus challenge' in other[1] and mark(other[1]) == mark(plain), other
+        assert "the campus given is not in" in intake(f, at("@someone"))[1], "no @mention in the bot's reply"
+        assert not intake(f, at("mit"), add=True, expect=mark(harvard))[0], "a lesson approved for Harvard does not count for MIT"
+        added = intake(f, at("mit"), add=True, expect=mark(mit))
+        assert added[0] and "These lessons count for MIT" in added[1], added
+        calm_id = fingerprint("Wait until both people are calm before you talk it through.")
+        assert campuses(f)["lessons"] == {calm_id: "mit"} and not check(f)[0]
+        (f / OUTPUT).write_bytes(build_bytes(f))
+        assert stats(f)["campuses"] == {"MIT": 1, "Harvard": 0} and 'alt="MIT: 1 lessons"' in stats_block(stats(f))
+        assert "campuses" not in stats_block(stats(a)) and stats(a)["campuses"] == {}, "no campus file, no challenge"
+        (f / CAMPUSES).write_text(json.dumps({"campuses": {"mit": "MIT"}, "lessons": {calm_id: "yale"}}))
+        assert any("must be a memory id, and name a campus" in e for e in check(f)[0])
+        assert not intake(f, at("mit"))[0], "a broken campus file stops new lessons until it is fixed"
+        (f / CAMPUSES).write_text(json.dumps({"campuses": {"mit": "MIT"}, "lessons": {"0" * 12: "mit"}}))
+        assert not check(f)[0] and any("no longer in" in w for w in check(f)[1]), "a lesson taken down leaves a warning"
 
         # copies already in the registry are warnings; past MAX_RANK memories, every memory must be linked to the rest
         (a / FOLDER / "copy.json").write_text(json.dumps(good[:1]))

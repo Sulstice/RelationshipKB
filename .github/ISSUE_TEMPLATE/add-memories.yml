@@ -27,6 +27,13 @@ body:
       description: Drag and drop one or more .json memory files here, or paste the JSON.
     validations:
       required: true
+  - type: input
+    id: campus
+    attributes:
+      label: Campus
+      description: Optional, for the campus challenge, such as MIT or Harvard. Only the campus is stored with your lessons. Leave it empty to skip.
+    validations:
+      required: false
   - type: checkboxes
     id: confirm
     attributes:
