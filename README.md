@@ -22,7 +22,7 @@ RelationshipKB keeps the lessons and leaves out the people. People share their s
 
 Popular advice about love often rests on stereotypes. *Men Are from Mars, Women Are from Venus* says the sexes love and argue as if they came from different planets, yet a large reanalysis found that men and women mostly do not form separate groups. Dating apps such as Tinder, Bumble and Hinge hold much of what is known about modern dating, and they keep their data private. RelationshipKB is an open base of lessons from many people, and anyone can check every one of them.
 
-Share a secret on the web page, **Secrets**, at [sensein.github.io/RelationshipKB](https://sensein.github.io/RelationshipKB/): every secret is a neuron in one mind. Or download `global.memory` there.
+Share a lesson on the web page, [sensein.github.io/RelationshipKB](https://sensein.github.io/RelationshipKB/), where every lesson is a neuron in one shared mind. Or download the lessons there for your AI.
 
 Ask it a question:
 
@@ -42,7 +42,7 @@ Use `--format jsonl` for a vector database, with each lesson's vector, or `--for
 
 ## Algorithm
 
-A secret takes five steps from sharing to answer. Each step is a fixed program that anyone can run again.
+A lesson takes five steps from sharing to answer. Each step is a fixed program that anyone can run again.
 
 1. **Check.** The bot refuses a lesson with an email, a link, a phone number, an @handle, a long number, a date, two capitalized words in a row, "I" or "we", a placeholder such as `[NAME]`, or words aimed at an AI. It also leaves out lessons already in the registry.
 2. **Approve.** A maintainer reads every lesson and adds the `approved` label to the issue.
@@ -82,8 +82,8 @@ python3 memory.py check lessons.json
 
 | Way | Your GitHub account |
 | --- | --- |
-| [The Secrets page](https://sensein.github.io/RelationshipKB/#upload). Write your lessons or drop your files. It checks them in your browser with the bot's own rules, then opens the issue form with them filled in. | Shown on the issue |
-| The Secrets page, once its relay is set up ([`web/README.md`](web/README.md)). The bot opens the issue for you. | Not shown |
+| [The web page](https://sensein.github.io/RelationshipKB/#upload). Write your lessons or drop your files. It checks them in your browser with the bot's own rules, then opens the issue form with them filled in. | Shown on the issue |
+| The web page, once its relay is set up ([`web/README.md`](web/README.md)). The bot opens the issue for you. | Not shown |
 | [The issue form](https://github.com/sensein/RelationshipKB/issues/new?template=add-memories.yml). Drop in your files or paste the JSON. | Shown on the issue |
 
 **Before you send.** Everything you send is public at once, even lessons the bot refuses. Your partner, your ex and your dates never agreed to be in it, so leave out anything that could point to them. The checks catch shapes such as emails and dates, not meaning, and many lessons from one person can still describe that person. Send a few general lessons, not your love life. To take a lesson back, use **Report a vulnerability** on the Security tab and give its id. Do not open a public issue.
@@ -93,6 +93,6 @@ Maintainers: see [`.github/MAINTAINING.md`](.github/MAINTAINING.md).
 ## Acknowledgements
 
 - Thank you to everyone who shares a secret. The lessons credit no one, on purpose: they are in the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), which asks for no credit, so credit can never become a way to name a contributor.
-- RelationshipKB runs on Python and numpy. The Secrets page checks lessons with the bot's own rules, carried over to JavaScript and tested against the script.
+- RelationshipKB runs on Python and numpy. The web page checks lessons with the bot's own rules, carried over to JavaScript and tested against the script.
 - Generative AI helped build it. Perplexity Computer built the first prototype, and Claude Code wrote much of the script, the workflows and the documentation. The authors set the design and take responsibility for all of it.
 - The project was called MemoryKB, and the paper and the bot still use that name. The code is under the MIT license in [`LICENSE`](LICENSE). To cite RelationshipKB, cite the paper in [`paper/`](paper/).
