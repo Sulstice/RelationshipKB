@@ -4,3 +4,7 @@ global-memory.md
 
 # Private material never belongs in this repository.
 private/
+
+# Packages for the web tests
+node_modules/
+package-lock.json

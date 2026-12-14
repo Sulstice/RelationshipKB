@@ -1,7 +1,8 @@
 name: memory
 
 # One workflow for the whole registry:
-#   test         every pull request, and every push except the bot's own: the rules, the self-test, and two builds that must match
+#   test         every pull request, and every push except the bot's own: the rules, the self-test, two builds that must match,
+#                and the web tests: the relay's issues, and the bot's checks running in a browser
 #   check-issue  an issue that offers memories is opened or edited: check them and reply
 #   add-issue    a maintainer adds the `approved` label: add exactly the memories in the bot's last reply before the label
 #   build        every push to main: rebuild global.memory and the README stats
@@ -36,6 +37,14 @@ jobs:
           python3 .github/memory.py build --out "$RUNNER_TEMP/a.memory"
           python3 .github/memory.py build --out "$RUNNER_TEMP/b.memory"
           cmp "$RUNNER_TEMP/a.memory" "$RUNNER_TEMP/b.memory"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: The relay opens issues the bot reads, and the web page gets the bot's answers in the browser
+        working-directory: web
+        run: |
+          npm install --no-audit --no-fund
+          npm test
 
   check-issue:
     if: >-
@@ -76,8 +85,6 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       NUMBER: ${{ github.event.issue.number }}
       SENDER: ${{ github.event.sender.login }}
-      LOGIN: ${{ github.event.issue.user.login }}
-      USER_ID: ${{ github.event.issue.user.id }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -125,7 +132,7 @@ jobs:
               exit 0
             fi
             git add memories
-            git commit -q -m "Add memories from issue #$NUMBER" --author "$LOGIN <$USER_ID+$LOGIN@users.noreply.github.com>"
+            git commit -q -m "Add memories from issue #$NUMBER"  # by the bot, so no commit names a contributor
             python3 .github/memory.py build
             python3 .github/memory.py stats --readme README.md || echo "::warning::Could not update the stats in README.md"
             git add global.memory README.md

@@ -1,20 +1,20 @@
 <p align="center"><img src=".github/logo.svg" width="112" alt="Six small circles joined to one center: many memories, one index"></p>
 
-<h1 align="center">Deidentified Memory Registry</h1>
+<h1 align="center">MemoryKB</h1>
 
-<p align="center">One global memory of de-identified lessons that any AI agent can use.</p>
+<p align="center">A de-identified memory registry: one global memory of lessons that any AI agent can use.</p>
 
 <!-- stats:start -->
 <p align="center">
 <img alt="memories: 6" src="https://img.shields.io/badge/memories-6-0f766e">
-<img alt="contributors: 1" src="https://img.shields.io/badge/contributors-1-4338ca">
+<img alt="submissions: 1" src="https://img.shields.io/badge/submissions-1-4338ca">
 <img alt="embedding: 6 dimensions" src="https://img.shields.io/badge/embedding-6%20dimensions-7c3aed">
 <img alt="global.memory: 6.7 KB" src="https://img.shields.io/badge/global.memory-6.7%20KB-475569">
 </p>
 
-| Memories | Files | Contributors | Words indexed | Dimensions | Size |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 6 | 1 | 1 | 70 | 6 | 6.7 KB |
+| Memories | Submissions | Words indexed | Dimensions | Size |
+| ---: | ---: | ---: | ---: | ---: |
+| 6 | 1 | 70 | 6 | 6.7 KB |
 <!-- stats:end -->
 
 ## Like you're five
@@ -24,6 +24,17 @@ Your AI assistant remembers things. Some are only about you: your name, your bos
 This registry keeps the lessons and leaves out the rest. Everyone drops their lessons into one big box. A robot checks each lesson, a person reads it, and then it goes in the box. The box is one file, `global.memory`. Any AI can open it.
 
 ## Add memories
+
+There are two ways in. Both end in a public issue that the bot checks and a maintainer approves.
+
+| Way | Shows your GitHub account | How |
+| --- | --- | --- |
+| The web page | No. The MemoryKB bot opens the issue. | Write or drop your memories. Your browser checks them with the bot's own rules, and nothing leaves it until you press send. |
+| The issue form | Yes, on the issue | Drop your memory files into a GitHub issue, as below. |
+
+The web page is built with Lovable, in a repository of its own. [`web/`](web/) holds the prompt it is built from and the relay that opens its issues.
+
+With the issue form:
 
 1. [Open an issue with the **Add memories** form](https://github.com/sensein/MemoryKB/issues/new?template=add-memories.yml).
 2. Drag and drop your memory files into it, or paste the JSON. Submit.
@@ -70,14 +81,47 @@ A memory is a lesson, not a story. The bot refuses these.
 
 The bot leaves out memories that are already in the global memory. It also shows the maintainer anything worth a second look: a capitalized word in the middle of a sentence, a possible year, words that may be aimed at an AI, your account name and near copies.
 
-## Use it in any agent
+## How a memory is stored
 
-`global.memory` is one JSON file, so any agent in any language can read it.
+Every memory takes the same path, and every step is a fixed program that anyone can run again.
 
-**As instructions.** Write every memory out as Markdown, then add it to your agent's instructions: `AGENTS.md`, `CLAUDE.md`, a system prompt, or a custom instructions box.
+1. **Offer.** Memories arrive in a public issue, from the issue form or from the web page.
+2. **Check.** The bot tidies the spaces in each title and text and applies the rules above. It leaves out memories already in the registry. Then it checks the rest together with every memory already there, for copies and, past 128 memories, for links through shared words. It replies with the memories that pass and their digest: the SHA-256 of their JSON, written one fixed way.
+3. **Approve.** A maintainer reads them and adds the `approved` label. The label approves the digest in the bot's last reply before it, and nothing else.
+4. **Store.** The bot writes them as one new file, `memories/<first 12 digits of the digest>.json`, and commits it under its own name. No commit names a contributor.
+5. **Build.** The bot rebuilds `global.memory` from every file in `memories/`:
+   1. Each memory once. Its id is the first 12 hex digits of the SHA-256 of its words: runs of ASCII letters and digits, in lowercase.
+   2. The vocabulary: the 4,096 words found in the most memories, ties broken alphabetically, then sorted.
+   3. A table with one row per memory and one column per word. Each cell is the word's count, times 1 + ln((1 + n) / (1 + d)), for n memories and d memories with that word. Rare words weigh more.
+   4. The table's singular value decomposition. The basis B is the top k directions, with k at most 128, fewer where two singular values tie, so two machines never disagree about which directions to keep. Each direction's largest entry is made positive.
+   5. Each memory's vector, z = B·x / ‖B·x‖, stored as float32 numbers.
+   6. A SHA-256 checksum of every layer.
+6. **Verify.** The tests build the file twice and compare the bytes. `verify` checks a published file against a fresh build.
+7. **Search.** A question becomes a vector the same way, with the stored vocabulary, weights and basis, and exactly rounded sums. The memories with the highest cosine similarity answer it, and a tie goes to the smaller id.
+
+## Translate it into anything
+
+`global.memory` is one JSON file, so any agent in any language can read it. The script also writes it out in other formats. Each holds what `global.memory` holds and nothing more, so each is as de-identified as the file.
+
+| For | Command | What you get |
+| --- | --- | --- |
+| An agent's instructions | `python3 .github/memory.py export --format markdown` | every memory as a Markdown list |
+| A vector database | `python3 .github/memory.py export --format jsonl` | one JSON line per memory: id, title, text and vector |
+| A spreadsheet | `python3 .github/memory.py export --format csv` | one row per memory: id, title and text |
+| A search tool | `python3 .github/memory.py search "your question"` | the closest memories, with their scores |
+| Your own index | `python3 .github/memory.py embed "any text"` | the text's unit vector, as JSON |
+
+**As instructions.** Add the Markdown to your agent's instructions: `AGENTS.md`, `CLAUDE.md`, a system prompt, or a custom instructions box.
 
 ```bash
-python3 .github/memory.py list > global-memory.md
+python3 .github/memory.py export --format markdown > global-memory.md
+```
+
+**In a vector database.** Load the JSON Lines. To ask a question, run `embed` on it and find the stored vectors with the largest dot product. The question and the memories share one space, so the answers match `search`.
+
+```bash
+python3 .github/memory.py export --format jsonl > global-memory.jsonl
+python3 .github/memory.py embed "is it safe to publish this data"
 ```
 
 **Without cloning.** Read it straight from GitHub.
@@ -115,7 +159,7 @@ It is a `dot-memory/0.1` file with these members.
 
 The full specification of the format is [spec/CONTAINER.md](https://github.com/sensein/MemoryKB/blob/6d7e6df/spec/CONTAINER.md) in this repository's history.
 
-The numbers at the top of this page come from `global.memory` and the git history, and the bot refreshes them. Contributors counts the distinct GitHub accounts, or commit authors, that added memory files, without naming anyone. The six starting memories came from the maintainers.
+The numbers at the top of this page come from `global.memory` and `memories/`, and the bot refreshes them. Submissions counts the memory files, one per approved issue. The registry counts no people, because a memory from the web page has no account to count. The first submission, the six starting memories, came from the maintainers.
 
 ## The embedding layer
 
@@ -145,10 +189,12 @@ Let **P** be everything your assistant remembers about you. The registry never r
 | --- | --- |
 | Your private memory | you and your assistant's provider; the registry never receives it |
 | The memories you offer | everyone, in the issue, its edit history, the bot's replies and `global.memory`, including any the bot refuses |
-| Your GitHub account | everyone, on the issue and as the author of the commit that adds your file |
+| Your GitHub account | from the issue form, everyone, on the issue; from the web page, no one, because the bot opens the issue |
+| Your network address | from the web page, the relay, for its rate limit only; it keeps and logs nothing |
+| The commits | everyone; the bot makes them under its own name, so no commit names a contributor |
 | `global.memory` | everyone; the build adds no account, name, email or file name |
 
-Your memories are de-identified. Your issue is not anonymous. The commit that adds your file uses your GitHub no-reply address, never your email. If you ask an AI tool to draft lessons from your private memory, that tool's provider sees it too.
+Your memories are de-identified. An issue from the form is not anonymous: it shows your account. An issue from the web page shows only the bot. Your writing can still give you away, so keep each memory general. If you ask an AI tool to draft lessons from your private memory, that tool's provider sees it too.
 
 To take a memory back, or to report one that points to a person, do not open a public issue. Use **Report a vulnerability** on the repository's Security tab and give the memory's id. A maintainer removes it and the next build drops it. Removal is not erasure: the git history, the issue that offered it, forks and copies already given to AI tools keep the text.
 
@@ -166,6 +212,8 @@ To take a memory back, or to report one that points to a person, do not open a p
 - Only people with write access can approve. The bot pushes to `main`, so if `main` is protected, let GitHub Actions push.
 - To take a memory down, delete it from its file in `memories/`, or delete the file, and push. Every push to `main` rebuilds `global.memory` and the stats at the top of this page. To clear the text from GitHub as well, delete the issue, or delete the revisions in its edit history that held it and every bot reply that quotes it.
 - Turn on private vulnerability reporting (Settings, then Security), so people can report a memory without making it more visible.
+- An issue from the web page was opened by the bot, so no one can edit it. If its check fails, close it: the person fixes the memories on the page and sends them again. Close spam the same way.
+- To run the web page and its relay, follow [`web/README.md`](web/README.md).
 - To work by hand, run `check`, `build` and `verify`. `build` and `verify` need numpy: `pip install numpy`.
 
 ## What is in this repository
@@ -173,7 +221,8 @@ To take a memory back, or to report one that points to a person, do not open a p
 ```text
 memories/                      the accepted memory files, one per issue
 global.memory                  the memory base, rebuilt from memories/
-.github/memory.py              the one script: check, intake, build, verify, search, list, stats, test
+.github/memory.py              the one script: check, intake, build, verify, search, export, embed, rules, stats, test
+web/                           the relay that opens issues for the web page, what the page runs in the browser, and its prompt
 .github/ISSUE_TEMPLATE/        the Add memories form
 .github/workflows/memory.yml   tests, checks each issue, adds approved memories, rebuilds global.memory
 .github/workflows/paper.yml    builds the paper's PDF and saves it in paper/

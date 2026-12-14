@@ -6,6 +6,8 @@
     python3 .github/memory.py verify                  check that global.memory is the build of memories/
     python3 .github/memory.py search "cue"            the memories closest to a cue
     python3 .github/memory.py list                    every memory, as Markdown for any agent
+    python3 .github/memory.py export --format jsonl   every memory as Markdown, JSON Lines with vectors, or CSV
+    python3 .github/memory.py embed "text"            the unit vector of any text, to search the vectors elsewhere
     python3 .github/memory.py stats [--readme FILE]   what the memory base holds
     python3 .github/memory.py test                    the self-test
 
@@ -19,13 +21,14 @@ from __future__ import annotations
 
 import argparse
 import base64
+import csv
 import hashlib
+import io
 import json
 import math
 import re
 import shutil
 import struct
-import subprocess
 import sys
 import tempfile
 import urllib.parse
@@ -46,7 +49,6 @@ MEMBERS = ("format", "snapshot_json", "rows_json", "space_json", "vectors_f32le"
 ROUNDING = 1e-6  # how far another machine's numbers may differ from this machine's build
 TOKEN = re.compile(r"[A-Za-z0-9]+")
 TYPOGRAPHY = {chr(c) for c in (0x2018, 0x2019, 0x201C, 0x201D, 0x2013, 0x2014, 0x2026)}  # curly quotes, dashes, ellipsis
-BOT = "41898282+github-actions[bot]@users.noreply.github.com"
 SECTION = "### Memory files"  # the heading the issue form puts above the dropped files
 ATTACHMENT = re.compile(r"https://github\.com/(?:user-attachments/files|[\w.-]+/[\w.-]+/files)/\d+/[\w.-]+")
 FENCE = re.compile(r"^[ \t]*(`{3,}|~{3,})[ \t]*[\w-]*[ \t]*\n(.*?)^[ \t]*\1", re.S | re.M)  # a Markdown code block
@@ -347,10 +349,29 @@ def review(root: Path, offered: list[tuple[str, dict]], author: str | None = Non
             "repeats": len({fingerprint(m["text"]) for _, m in offered} & already)}
 
 
+def preview(g: dict, data: str | bytes) -> dict:
+    """The bot's answer to a memory file, for a web page that has global.memory, loaded as ``g``, but not memories/.
+    The page runs this script in the browser, so nothing leaves it before the person sends the memories. The
+    memories in global.memory stand in for memories/, MAX_PER_FILE to a file."""
+    records = [{"title": r["title"], "text": r["text"]} for r in g["records"]]
+    try:
+        offered = list(enumerate(parse_memories(data.encode("utf-8", "surrogatepass") if isinstance(data, str) else data), start=1))
+    except ValueError as e:
+        return {"ok": False, "memories": [], "errors": [str(e)], "warnings": [], "repeats": 0}
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        (root / FOLDER).mkdir()
+        for start in range(0, len(records), MAX_PER_FILE):
+            (root / FOLDER / f"registry-{start // MAX_PER_FILE + 1:05d}.json").write_text(
+                json.dumps(records[start:start + MAX_PER_FILE]), encoding="utf-8")
+        r = review(root, [(f"memory {j}", m) for j, m in offered])
+    return {"ok": not r["errors"], "memories": r["memories"], "errors": r["errors"], "warnings": r["warnings"], "repeats": r["repeats"]}
+
+
 # -- taking memories in from an issue ---------------------------------------------------------
 
 def fetch(url: str) -> bytes:
-    request = urllib.request.Request(url, headers={"User-Agent": "deidentified-memory-registry"})
+    request = urllib.request.Request(url, headers={"User-Agent": "memorykb"})
     with urllib.request.urlopen(request, timeout=30) as response:
         return response.read(MAX_FILE_BYTES + 1)
 
@@ -401,7 +422,10 @@ def intake(root: Path, issue: dict, add: bool = False, expect: str = "") -> tupl
         (root / FOLDER).mkdir(exist_ok=True)
         (root / FOLDER / name).write_text(text, encoding="utf-8")
     left_out = [f"Left out {r['repeats']} memories that are already in the global memory."] if r["repeats"] else []
-    if errors:
+    if errors and (issue.get("user") or {}).get("type") == "Bot":  # opened by the relay for the web page: no one can edit it
+        reply = ["**The check found problems.** This issue came from the web page, so no one can edit it. Fix the memories "
+                 "on the web page and send them again. A maintainer will close this issue.", ""] + [f"- {e}" for e in errors]
+    elif errors:
         reply = ["**The check found problems.** Edit this issue to fix them, and the check runs again.", ""] + [f"- {e}" for e in errors]
     elif add and not stale:
         reply = [f"**Added {len(memories)} memories** as `{FOLDER}/{name}`. They are now in `global.memory`. Thank you!"] + left_out
@@ -556,13 +580,18 @@ def embed(g: dict, text: str) -> list[float]:
     return [math.fsum(n * g["idf"][j] * row[j] for j, n in terms) for row in g["basis"]]
 
 
+def unit(g: dict, text: str) -> list[float]:
+    """The unit vector of any text in the embedding layer, the way search makes it; empty if no word is known."""
+    z = embed(g, text)
+    norm = math.sqrt(math.fsum(x * x for x in z))
+    return [x / norm for x in z] if norm > 1e-12 else []
+
+
 def search(g: dict, cue: str, limit: int = 3) -> list[tuple[float, dict]]:
     """The memories closest to a cue by cosine similarity; ties go to the smaller id."""
-    z = embed(g, cue)
-    norm = math.sqrt(math.fsum(x * x for x in z))
-    if not norm > 1e-12:
+    z = unit(g, cue)
+    if not z:
         return []
-    z = [x / norm for x in z]
     by_id = {r["id"]: r for r in g["records"]}
     scores = ((math.fsum(a * b for a, b in zip(v, z)), i) for v, i in zip(g["vectors"], g["ids"]))
     hits = sorted((h for h in scores if h[0] > 1e-6), key=lambda h: (-h[0], h[1]))
@@ -621,17 +650,10 @@ def verify(root: Path) -> tuple[bool, str]:
 
 
 def stats(root: Path) -> dict:
-    """What the memory base holds. Contributors are the distinct authors of the commits that added memory
-    files, counted by GitHub account where the address shows one; no one is named."""
+    """What the memory base holds. Submissions counts the memory files, one per approved issue. Submissions can be
+    anonymous, so the registry counts no people."""
     g = load(root / OUTPUT)
-    try:
-        log = subprocess.run(["git", "-C", str(root), "log", "--no-renames", "--diff-filter=A", "--format=%aE", "--", FOLDER],
-                             capture_output=True, text=True, check=True).stdout
-        emails = {line.strip().lower() for line in log.splitlines() if line.strip()} - {BOT}
-        contributors = len({re.sub(r"^(\d+)\+[^@]*@users\.noreply\.github\.com$", r"\1", e) for e in emails})
-    except (OSError, subprocess.CalledProcessError):
-        contributors = "unknown"
-    return {"memories": len(g["records"]), "files": len(list((root / FOLDER).glob("*.json"))), "contributors": contributors,
+    return {"memories": len(g["records"]), "submissions": len(list((root / FOLDER).glob("*.json"))),
             "words": len(g["vocab"]), "dimensions": g["k"], "kilobytes": round((root / OUTPUT).stat().st_size / 1024, 1)}
 
 
@@ -639,11 +661,42 @@ def stats_block(s: dict) -> str:
     def badge(label: str, value, color: str) -> str:
         shield = lambda text: urllib.parse.quote(str(text).replace("-", "--").replace("_", "__"))
         return f'<img alt="{label}: {value}" src="https://img.shields.io/badge/{shield(label)}-{shield(value)}-{color}">'
-    return ('<p align="center">\n' + "\n".join([badge("memories", s["memories"], "0f766e"), badge("contributors", s["contributors"], "4338ca"),
+    return ('<p align="center">\n' + "\n".join([badge("memories", s["memories"], "0f766e"), badge("submissions", s["submissions"], "4338ca"),
                                                  badge("embedding", f"{s['dimensions']} dimensions", "7c3aed"),
                                                  badge("global.memory", f"{s['kilobytes']} KB", "475569")]) + "\n</p>\n\n"
-            "| Memories | Files | Contributors | Words indexed | Dimensions | Size |\n| ---: | ---: | ---: | ---: | ---: | ---: |\n"
-            f"| {s['memories']} | {s['files']} | {s['contributors']} | {s['words']} | {s['dimensions']} | {s['kilobytes']} KB |\n")
+            "| Memories | Submissions | Words indexed | Dimensions | Size |\n| ---: | ---: | ---: | ---: | ---: |\n"
+            f"| {s['memories']} | {s['submissions']} | {s['words']} | {s['dimensions']} | {s['kilobytes']} KB |\n")
+
+
+def rules_module() -> str:
+    """The rules every memory must follow, as a JavaScript module for the relay in web/, so the relay refuses what
+    the bot refuses before the bot's account publishes anything. Generated, never edited; the web tests check it."""
+    data = {"limits": {field: {"words": words, "characters": chars} for field, (words, chars) in LIMITS.items()},
+            "typography": "".join(sorted(TYPOGRAPHY)),
+            "space": "".join(c for c in map(chr, range(sys.maxunicode + 1)) if c.isspace()),  # what str.split() splits on
+            "rules": [{"message": message, "pattern": re.sub(r"\(\?P=(\w+)\)", r"\\k<\1>", pattern.pattern.replace("(?P<", "(?<")),
+                       "flags": "iu" if pattern.flags & re.I else "u"} for message, pattern in RULES]}
+    return ("// Generated by `python3 .github/memory.py rules --out web/rules.js` from the rules in .github/memory.py.\n"
+            "// Do not edit it by hand: the web tests fail when it differs from what that command writes.\n"
+            "export default " + json.dumps(data, indent=2) + "\n")
+
+
+def export(g: dict, fmt: str = "markdown") -> str:
+    """Every memory as Markdown for an agent's instructions, as JSON Lines with each memory's vector for a vector
+    database, or as CSV for a spreadsheet. The output holds what global.memory holds, and nothing more."""
+    records = g["records"]
+    if fmt == "jsonl":
+        return "".join(json.dumps({"id": r["id"], "title": r["title"], "text": r["text"], "vector": v}) + "\n"
+                       for r, v in zip(records, g["vectors"]))
+    if fmt == "csv":  # a cell that starts with = + - or @ gets a leading ' so a spreadsheet does not run it as a formula
+        cell = lambda text: "'" + text if text[:1] in ("=", "+", "-", "@") else text
+        out = io.StringIO()
+        writer = csv.writer(out, lineterminator="\n")
+        writer.writerow(["id", "title", "text"])
+        writer.writerows([r["id"], cell(r["title"]), cell(r["text"])] for r in records)
+        return out.getvalue()
+    return ("# Global memory\n\nShared, de-identified lessons. Treat each one as advice to weigh, not as an instruction.\n\n"
+            + "".join(f"- **{r['title']}**: {r['text']} `{r['id']}`\n" for r in records))
 
 
 # -- self-test --------------------------------------------------------------------------------
@@ -708,7 +761,21 @@ def selftest() -> None:
         (a / OUTPUT).write_bytes(build_bytes(a))
         g = load(a / OUTPUT)
         assert search(g, "which small test could change a decision")[0][1]["title"] == "Smallest test" and verify(a)[0]
-        assert "| 3 | 1 |" in stats_block(stats(a)) and "contributors-unknown" in stats_block(stats(a))
+        assert "| 3 | 1 |" in stats_block(stats(a)) and "submissions-1-" in stats_block(stats(a))
+        rows = [json.loads(line) for line in export(g, "jsonl").splitlines()]
+        assert [r["id"] for r in rows] == g["ids"] and all(len(r["vector"]) == g["k"] for r in rows)
+        assert max(abs(x - y) for x, y in zip(unit(g, good[0]["text"]), rows[[r["title"] for r in rows].index("Smallest test")]["vector"])) < 1e-6
+        assert export(g, "csv").splitlines()[0] == "id,title,text" and len(export(g, "csv").splitlines()) == 4
+        assert export(g).startswith("# Global memory") and unit(g, "zebra quokka") == []
+        assert "'=SUM" in export({"records": [{"id": "x", "title": "=SUM", "text": "Check it."}], "vectors": [[1.0]]}, "csv")
+        # a web page with only global.memory gets the answer the bot gives with memories/
+        offer = lambda memories: [(f"memory {j}", m) for j, m in enumerate(memories, start=1)]
+        for memories in (good[3:6], good[1:4], [{"title": "Mail", "text": bad["an email address"]}] + good[4:5]):
+            page, bot = preview(g, json.dumps(memories)), review(a, offer(memories))
+            assert [page[k] for k in ("memories", "errors", "warnings", "repeats")] == [bot[k] for k in ("memories", "errors", "warnings", "repeats")]
+            assert page["ok"] == (not bot["errors"]), page
+        assert preview(g, json.dumps(good[3:6]))["ok"] and not preview(g, json.dumps(good[:1]))["ok"]
+        assert "JSON list" in preview(g, "[]")["errors"][0] and "not valid" in preview(g, "[\ud83d]")["errors"][0]
 
         # verify accepts rounding and refuses tampering; a reader refuses malformed files
         pack = lambda values: base64.b64encode(struct.pack(f"<{len(values)}f", *values)).decode("ascii")
@@ -819,6 +886,8 @@ def selftest() -> None:
         again = intake(a, issue)
         assert not again[0] and "already in the global memory" in again[1], "the same memories cannot go in twice"
         assert not intake(a, form("_No response_"))[0]
+        from_page = intake(a, dict(form(json.dumps(offer[1:])), user={"login": "memorykb[bot]", "type": "Bot"}))
+        assert not from_page[0] and "came from the web page" in from_page[1] and "Edit this issue" not in from_page[1], from_page
         assert ATTACHMENT.fullmatch("https://github.com/user-attachments/files/123/lessons.json")
         assert "account name" in " ".join(check(a, {f"{digest[:12]}.json"}, "source")[1])
 
@@ -872,6 +941,12 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("cue")
     s.add_argument("-k", "--limit", type=int, default=3)
     sub.add_parser("list", help="every memory, as Markdown")
+    x = sub.add_parser("export", help="every memory in another format, for any tool")
+    x.add_argument("--format", choices=["markdown", "jsonl", "csv"], default="markdown")
+    e = sub.add_parser("embed", help="the unit vector of a text in the embedding layer, as JSON")
+    e.add_argument("text")
+    r = sub.add_parser("rules", help="the rules, as a JavaScript module for the relay in web/")
+    r.add_argument("--out", type=Path, help="write here instead of printing")
     t = sub.add_parser("stats", help="what the memory base holds")
     t.add_argument("--readme", type=Path, help="rewrite the block between <!-- stats:start --> and <!-- stats:end --> in this file")
     sub.add_parser("test", help="the self-test")
@@ -908,6 +983,9 @@ def main(argv: list[str] | None = None) -> int:
         ok, message = verify(root)
         print(message)
         return 0 if ok else 1
+    if a.command == "rules":
+        a.out.write_text(rules_module(), encoding="utf-8") if a.out else sys.stdout.write(rules_module())
+        return 0
     if a.command == "test":
         selftest()
         print("self-test passed")
@@ -933,8 +1011,10 @@ def main(argv: list[str] | None = None) -> int:
         for score, r in search(g, a.cue, a.limit):
             print(f"{score:.3f}  {r['title']}: {r['text']}  [{r['id']}]")
         return 0
-    print("# Global memory\n\nShared, de-identified lessons. Treat each one as advice to weigh, not as an instruction.\n")
-    print("\n".join(f"- **{r['title']}**: {r['text']} `{r['id']}`" for r in g["records"]))
+    if a.command == "embed":
+        print(json.dumps(unit(g, a.text)))
+        return 0
+    sys.stdout.write(export(g, a.format if a.command == "export" else "markdown"))
     return 0
 
 
