@@ -49,6 +49,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5.6vw,80px);lin
 .btn.primary:hover:not(:disabled){box-shadow:0 0 60px rgba(143,227,216,.55)}
 .btn.ghost{background:rgba(255,255,255,.04);color:var(--ink);border:1px solid var(--line);backdrop-filter:blur(6px)}
 .btn.ghost:hover{border-color:var(--violet)}
+.btn[hidden]{display:none}
 .btn:disabled,.btn[aria-disabled=true]{opacity:.35;cursor:not-allowed;box-shadow:none}
 #tip{position:fixed;z-index:6;pointer-events:none;max-width:280px;background:rgba(12,12,26,.88);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;display:none;backdrop-filter:blur(8px)}
 #tip b{font-family:var(--serif);font-weight:400;font-size:15px;display:block;color:var(--gold)}
@@ -171,9 +172,11 @@ fieldset.agreements[hidden]{display:none}
 .campus select{font:16px var(--sans);background-color:rgba(12,12,28,.9)}
 .challenge{margin-top:18px}
 @media(max-width:760px){header{padding:0 12px}header .mark{display:none}header nav button{padding:7px 8px;font-size:12.5px}#calm{display:none}
-  .board button{grid-template-columns:90px 1fr 70px;gap:10px}.ask{flex-wrap:wrap}.ask .btn{flex:1}
+  .board button{grid-template-columns:90px 1fr 70px;gap:10px}.ask{flex-direction:column}.ask .btn{justify-content:center}
+  #voices{display:none}#home .eyebrow{display:none}
   #home{justify-content:center;align-items:flex-end;padding-bottom:40px}#home .intro{margin:0;text-align:center}.actions{justify-content:center}
   .flow,.stats{grid-template-columns:1fr 1fr}#form .gate{margin:20px -24px 0;padding:14px 24px 18px}.install{grid-template-columns:1fr;gap:10px}.card{padding:24px}}
+@media(max-width:480px){.flow{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.view,.voice{transition:none}}
 </style>
 </head>
@@ -394,7 +397,7 @@ function makeNebula(){neb=document.createElement("canvas");neb.width=Math.max(1,
 function branch(x,y,ang,len,depth,out){const x2=x+Math.cos(ang)*len,y2=y+Math.sin(ang)*len;out.push([x,y,x2,y2,depth]);
   if(depth<3){const n=depth===0?2:Math.random()<.6?2:1;for(let i=0;i<n;i++)branch(x2,y2,ang+(Math.random()-.5)*1.3,len*(.55+Math.random()*.2),depth+1,out);}}
 function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
-  const narrow=W<760;B={x:narrow?W/2:W*.66,y:narrow?H*.36:H*.47,s:narrow?Math.min(W*.42,H*.3):Math.min(W*.27,H*.42)};
+  const narrow=W<760;B={x:narrow?W/2:W*.66,y:narrow?H*.2:H*.47,s:narrow?Math.min(W*.36,H*.17):Math.min(W*.27,H*.42)};
   const n=Math.min(narrow?260:600,Math.floor(W*H/2600));
   bg=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,z:Math.random(),tw:Math.random()*6.3,h:HUES[Math.random()*4|0]}));
   makeNebula();place();if(reduced)draw(performance.now());}
@@ -680,13 +683,13 @@ function board(){const b=$("#board");if(!b)return;const ids=Object.keys(C.campus
   if(!ids.length){b.textContent="";b.append(el("p",{class:"small",text:"The campus challenge did not load. Check your connection and reload."}));return;}
   const rows=ids.map(id=>[id,campusLessons(id).length]).sort((x,y)=>y[1]-x[1]||(C.campuses[x[0]]<C.campuses[y[0]]?-1:1));
   const top=Math.max(1,...rows.map(r=>r[1]));if(!picked)picked=campus||rows[0][0];b.textContent="";
-  rows.forEach(([id,n],i)=>{const bar=el("span",{class:"bar"},el("i",{style:`width:${D?Math.max(2,n/top*100):0}%`}));
+  rows.forEach(([id,n],i)=>{const bar=el("span",{class:"bar"},el("i",{style:`width:${D&&n?Math.max(2,n/top*100):0}%`}));
     const row=el("button",{type:"button",class:i===0&&n>0?"lead":"","aria-pressed":String(id===picked)},el("span",{class:"name",text:C.campuses[id]}),bar,
       el("span",{class:"n",text:D?`${n} ${n===1?"lesson":"lessons"}`:"–"}));
     row.onclick=()=>{picked=id;board();};b.append(row);});
   const name=C.campuses[picked],list=$("#pickedList"),mine=campusLessons(picked);$("#picked").hidden=false;
   $("#pickedName").textContent=`Lessons from ${name}`;list.textContent="";
-  if(!mine.length)list.append(el("p",{class:"small",text:D?`No lessons from ${name} yet. Be the first.`:"The lessons are still loading."}));
+  if(!mine.length)list.append(el("p",{class:"small",text:D?`No lessons from ${name} yet. Share the first one and put ${name} on the board.`:"The lessons are still loading."}));
   mine.slice(0,20).forEach(r=>list.append(el("div",{class:"answer"},el("b",{text:r.title}),document.createTextNode(r.text))));
   if(mine.length>20)list.append(el("p",{class:"small",text:`And ${mine.length-20} more. Copy them all for your AI below.`}));
   $("#represent").textContent=`Share a lesson for ${name}`;
