@@ -65,7 +65,7 @@ It is a `dot-memory/0.1` file with these members.
 | `vectors_f32le` | one unit vector per memory, as little-endian float32 numbers in base64 |
 | `sha256` | a checksum for each layer, so anyone can tell if one byte changed |
 
-The full specification of the format is [spec/CONTAINER.md](https://github.com/sensein/MemoryKB/blob/6d7e6df/spec/CONTAINER.md) in this repository's history.
+The full specification of the format is [spec/CONTAINER.md](https://github.com/sensein/RelationshipKB/blob/6d7e6df/spec/CONTAINER.md) in this repository's history.
 
 `python3 .github/memory.py embed "any text"` prints a text's vector in the same space, so a vector database loaded with `export --format jsonl` answers questions the way `search` does.
 
@@ -76,7 +76,7 @@ The README's numbers come from `global.memory` and `memories/`, and the bot refr
 ```text
 memories/                      the accepted memory files, one per issue
 global.memory                  the memory base, rebuilt from memories/
-index.html                     the web page, published at https://sensein.github.io/MemoryKB/
+index.html                     the web page, published at https://sensein.github.io/RelationshipKB/
 .github/memory.py              the one script: check, intake, build, verify, search, export, embed, rules, stats, test
 .github/ISSUE_TEMPLATE/        the Add memories form
 .github/workflows/memory.yml   tests, checks each issue, adds approved memories, rebuilds global.memory

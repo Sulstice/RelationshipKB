@@ -5,7 +5,7 @@
 // Settings (secrets on Cloudflare Workers, or environment variables on Deno or Supabase):
 //   GITHUB_APP_ID            the App's id
 //   GITHUB_APP_PRIVATE_KEY   the App's private key, as downloaded from GitHub (PEM)
-//   REPOSITORY               owner/name of the registry, such as sensein/MemoryKB
+//   REPOSITORY               owner/name of the registry, such as sensein/RelationshipKB
 //   ALLOWED_ORIGIN           the web page's origin, such as https://sensein.github.io; the relay refuses to run without it
 //   TURNSTILE_SECRET         optional: require a Cloudflare Turnstile token from the page
 //   RATE_LIMITER             optional: a Cloudflare Workers rate-limiting binding, counted per address (per /64 for IPv6)
