@@ -1,6 +1,4 @@
-<p align="center"><img width="560" alt="RelationshipKB logo" src="https://github.com/user-attachments/assets/6f448cdb-38c3-4323-83a5-38aeee82fd19"></p>
-
-<h1 align="center">RelationshipKB</h1>
+<h1 align="center"><img width="560" alt="RelationshipKB" src="https://github.com/user-attachments/assets/6f448cdb-38c3-4323-83a5-38aeee82fd19"></h1>
 
 <p align="center"><b>Dating advice from real people, with every person removed.</b></p>
 
