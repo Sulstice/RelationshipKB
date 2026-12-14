@@ -121,10 +121,30 @@ label.agree input{accent-color:var(--violet);width:17px;height:17px;margin-top:2
 .found .amber{color:var(--amber);border-color:rgba(243,201,122,.3)}
 .found .quiet{color:var(--faint);border-color:var(--line)}
 fieldset.agreements{border:0;margin:0;padding:0}
+fieldset.agreements[hidden]{display:none}
+.howto{border:1px solid var(--line);border-radius:16px;padding:14px 18px 12px;margin:0 0 18px;background:rgba(255,255,255,.02)}
+.howto .k{margin:0 0 8px}
+.howto .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.howto .pair div{font-family:var(--serif);font-size:15.5px;line-height:1.45;padding:10px 12px;border-radius:12px}
+.howto .story{background:rgba(242,167,195,.07);color:var(--soft)}
+.howto .lesson{background:rgba(143,227,216,.08);color:var(--ink)}
+.howto small{display:block;font-family:var(--sans);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin-bottom:3px}
+.howto p.small{margin:10px 0 0}
+.mem .f{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin:6px 0 2px}
+.mem .wrong{box-shadow:inset 3px 0 0 var(--rose);padding-left:10px;border-radius:2px}
+.found .tip{color:var(--rose);border-color:rgba(242,167,195,.35);font-size:13px;padding:4px 11px}
+.btn.waiting{opacity:.6;box-shadow:none}
+.scrub .preview{font:16px/1.55 var(--serif);color:var(--soft);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:8px 0 0;max-height:160px;overflow:auto}
+.scrub .preview div+div{margin-top:6px}
+.scrub .preview b{color:var(--gold);font-weight:400}
+#gate p.amber{flex-basis:100%;margin:0;font-size:14px}
+#upload .card{padding-bottom:0}
+#form .gate{position:sticky;bottom:0;z-index:2;margin:20px -40px 0;padding:16px 40px 22px;background:rgba(14,14,32,.96);border-top:1px solid var(--line);backdrop-filter:blur(8px)}
+#sent{padding-bottom:28px}
 #human{margin-top:14px}
 @media(max-width:760px){header{padding:0 12px}header .mark{display:none}header nav button{padding:7px 10px;font-size:13px}#calm{display:none}
   #home{justify-content:center;align-items:flex-end;padding-bottom:40px}#home .intro{margin:0;text-align:center}.actions{justify-content:center}
-  .flow,.stats{grid-template-columns:1fr 1fr}.install{grid-template-columns:1fr;gap:10px}.card{padding:24px}}
+  .flow,.stats{grid-template-columns:1fr 1fr}.howto .pair{grid-template-columns:1fr}#form .gate{margin:20px -24px 0;padding:14px 24px 18px}.install{grid-template-columns:1fr;gap:10px}.card{padding:24px}}
 @media (prefers-reduced-motion:reduce){.view,.voice{transition:none}}
 </style>
 </head>
@@ -164,7 +184,15 @@ fieldset.agreements{border:0;margin:0;padding:0}
     <div id="form">
       <p class="k">Upload</p>
       <h2>Share what a relationship taught you.</h2>
-      <p class="sub">Write one thing a relationship taught you, as a lesson anyone could use: a short title, and the lesson in 40 words or fewer. Write it without I or we, and leave out names, places, dates, numbers, links and handles. Your browser checks each lesson with the registry's own rules as you type. Everything you send is public.</p>
+      <p class="sub">Write it as advice anyone could use, in 40 words or fewer. Everything you send is public.</p>
+      <div class="howto">
+        <p class="k">From a story to a lesson</p>
+        <div class="pair">
+          <div class="story"><small>Your story: keep it to yourself</small>“When my ex and I used to fight…”</div>
+          <div class="lesson"><small>The lesson: share this</small>“After a fight, wait until both of you are calm before you talk it through.”</div>
+        </div>
+        <p class="small">Use “you”, or no person at all, never I or we. Leave out names, places, dates, numbers and links.</p>
+      </div>
       <div class="drop" id="drop">
         <div id="list"></div>
         <div class="row">
@@ -175,8 +203,8 @@ fieldset.agreements{border:0;margin:0;padding:0}
       </div>
       <div class="scrub" id="scrub">
         <p class="k" style="margin:0">What will be public</p>
-        <pre id="clean"></pre>
-        <p class="small" style="margin:8px 0 0">These exact words go into a public GitHub issue. The registry's bot checks them again there, and a person reads every word before they join the global memory.</p>
+        <div class="preview" id="clean"></div>
+        <p class="small" style="margin:8px 0 0">These exact words go into a public GitHub issue. The bot checks them again there, and a person reads every word before they join the shared memory.</p>
       </div>
       <fieldset class="agreements"><legend class="sr">Before you send</legend><div id="agree"></div></fieldset>
       <div id="human"></div>
@@ -395,20 +423,32 @@ let mems=[blank()],plan={send:[],errors:[]},ready=false,sending=false,token="",r
 const list=$("#list"),drop=$("#drop");
 function render(){list.textContent="";mems.forEach((m,i)=>list.append(editor(m,i+1)));check();}
 function editor(m,n){
-  const title=el("input",{type:"text",placeholder:"A short title",autocomplete:"off","aria-label":`Title of lesson ${n}`});
-  const text=el("textarea",{placeholder:`The lesson, in ${WORDS} words or fewer. For example: Ask what your partner needs before you offer a fix.`,"aria-label":`Text of lesson ${n}`});
+  const title=el("input",{type:"text",placeholder:"For example: After a fight",autocomplete:"off",id:`title-${n}`});
+  const text=el("textarea",{placeholder:"For example: After a fight, wait until both of you are calm before you talk it through.",id:`text-${n}`});
   const x=el("button",{type:"button",class:"drop-it","aria-label":`Remove lesson ${n}`,text:"×"});
   const count=el("span",{class:"count"}),found=el("div",{class:"found"});
   title.value=m.title;text.value=m.text;
   title.oninput=()=>{m.title=title.value;soon();};text.oninput=()=>{m.text=text.value;soon();};
   x.onclick=()=>{mems.splice(mems.indexOf(m),1);if(!mems.length)mems.push(blank());render();};
-  m.node={count,found};
-  return el("div",{class:"mem"},x,title,text,count,found);
+  m.node={count,found,title,text};
+  return el("div",{class:"mem"},x,el("label",{class:"f",for:`title-${n}`,text:mems.length>1?`Title of lesson ${n}`:"Title"}),title,
+    el("label",{class:"f",for:`text-${n}`,text:mems.length>1?`Lesson ${n}`:"Lesson"}),text,count,found);
 }
-const soon=()=>{ready=false;gate();clearTimeout(ttl);ttl=setTimeout(check,200);}; // never send words the check has not seen
+const soon=()=>{ready=false;$("#gate").querySelectorAll("p.amber").forEach(n=>n.remove());gate();clearTimeout(ttl);ttl=setTimeout(check,200);}; // never send words the check has not seen
 const chip=(text,kind)=>el("span",{class:kind,text});
+// the bot's reasons, said as what to do next; the bot still gives its own words on the issue
+const TIPS=[[/first person/,"write it as advice for anyone. Use “you”, or no person at all, not I, me, my, we, our or us."],
+  [/two capitalized words/,"this may be a name. Remove it, or write in sentence case."],
+  [/an email address/,"remove the email address."],[/a link or domain/,"remove the link or website."],[/a phone number/,"remove the phone number."],
+  [/a long number/,"remove the long number."],[/an @handle/,"remove the @handle."],[/has a date$/,"remove the date."],
+  [/a placeholder/,"write general words instead of a placeholder such as [NAME]."],[/words aimed at an AI/,"write it for people, not as instructions to an AI."],
+  [/too long: at most (\d+) words/,m=>`shorten it to ${m[1]} words or fewer.`],[/outside plain English/,"use plain English letters only, without emoji or special characters."],
+  [/no letters or digits/,"add some words."],[/repeats '(\w+)'/,m=>`use “${m[1]}” less often.`]];
+function advice(p){const field=/^title/.test(p)?"Title":"Lesson";
+  for(const[re,t]of TIPS){const m=p.match(re);if(m)return`${field}: ${typeof t==="function"?t(m):t}`;}
+  return`${field}: ${p.replace(/^(title|text) /,"")}`;}
 async function check(){
-  const mine=++run,seen=new Map(),known=new Set(D?D.records.map(r=>r.id):[]);let half=false;
+  ttl=0;const mine=++run,seen=new Map(),known=new Set(D?D.records.map(r=>r.id):[]);let half=false;
   for(const m of mems){
     m.clean={title:normalize(m.title),text:normalize(m.text)};m.issues=[];m.note="";
     const words=m.clean.text?m.clean.text.split(" ").length:0;
@@ -424,12 +464,14 @@ async function check(){
   const offered=mems.filter(m=>["good","bad","left"].includes(m.state));
   plan=await offer(D||{records:[]},offered.map(m=>m.clean));if(mine!==run)return;
   for(const m of mems){const f=m.node.found;f.textContent="";
+    m.node.title.classList.toggle("wrong",m.state==="bad"&&m.issues.some(p=>/^title/.test(p)));
+    m.node.text.classList.toggle("wrong",m.state==="bad"&&m.issues.some(p=>/^text/.test(p)));
     if(m.state==="half")f.append(chip(m.clean.title?"add the lesson":"add a title","quiet"));
-    if(m.state==="bad")m.issues.forEach(p=>f.append(chip(p,"")));
+    if(m.state==="bad")m.issues.forEach(p=>f.append(chip(advice(p),"tip")));
     if(m.state==="left")f.append(chip(m.note,"amber"));
     if(m.state==="good")f.append(chip("passes the automatic checks","ok"));}
   const bad=mems.some(m=>m.state==="bad");
-  const sc=$("#scrub");sc.classList.toggle("on",plan.send.length>0&&!bad);$("#clean").textContent=plan.send.length?listJson(plan.send):"";
+  const sc=$("#scrub");sc.classList.toggle("on",plan.send.length>0&&!bad);const pv=$("#clean");pv.textContent="";plan.send.forEach(m=>pv.append(el("div",{},el("b",{text:m.title}),document.createTextNode(" "+m.text))));
   ready=plan.send.length>0&&!bad&&!half&&!plan.errors.length;
   gate();
 }
@@ -459,25 +501,41 @@ async function addFiles(chosen){const files=[...chosen];$("#files").textContent=
   }
   render();}
 
-// the three statements the issue form asks for
-const boxes=Object.entries(consents).map(([key,label])=>{const i=el("input",{type:"checkbox",id:"ok-"+key});i.onchange=gate;$("#agree").append(el("label",{class:"agree",for:"ok-"+key},i,el("span",{text:label})));return i;});
+// the three statements: on the relay path the page asks for them; on the GitHub path the issue form asks, so the page does not ask twice
+$(".agreements").hidden=!VIA_RELAY;
+const boxes=Object.entries(VIA_RELAY?consents:{}).map(([key,label])=>{const i=el("input",{type:"checkbox",id:"ok-"+key});i.onchange=gate;$("#agree").append(el("label",{class:"agree",for:"ok-"+key},i,el("span",{text:label})));return i;});
 const agreed=()=>boxes.every(b=>b.checked);
-const say=(m)=>$("#gate").prepend(el("p",{class:"amber small",text:m}));
+const say=(m)=>$("#gate").prepend(el("p",{class:"amber small",role:"alert",text:m}));
 const sendButton=el("button",{class:"btn primary",type:"button"}); // one button that stays put, so focus stays on it
 const problemsNote=el("span",{class:"amber small"}),hint=el("span",{class:"small","aria-live":"polite"});
 sendButton.onclick=send;
+const canSend=()=>ready&&!sending&&agreed()&&(!VIA_RELAY||!TURNSTILE_SITE_KEY||!!token);
 function gate(){
   const g=$("#gate");if(!sendButton.isConnected)g.append(sendButton,problemsNote,hint);
-  sendButton.disabled=!(ready&&!sending&&agreed()&&(!VIA_RELAY||!TURNSTILE_SITE_KEY||!!token));
+  sendButton.disabled=sending; // never a dead button: pressing it too early says what to fix
+  sendButton.classList.toggle("waiting",!canSend());
   sendButton.textContent=sending?"Sending…":VIA_RELAY?"Send to the registry":"Send through GitHub";
   problemsNote.textContent=plan.errors.join(" ");
-  hint.textContent=!ready?"Write a lesson that passes the checks.":!agreed()?"Then tick the three statements.":
-    VIA_RELAY?"The registry's bot opens a public issue for you, so no account is shown.":
-    "GitHub opens with your lessons filled in. Tick the three boxes there and press Create. The issue shows your GitHub account.";
+  hint.textContent=!ready?(mems.some(m=>m.state==="bad")?"Fix what is marked, then send.":""):
+    VIA_RELAY?(agreed()?"The registry's bot opens a public issue for you, so no account is shown.":"Tick the three statements, then send."):
+    "Next, GitHub opens with your lesson filled in: tick its three boxes and press Create. The issue shows your GitHub account.";
 }
-function send(){
-  if(!ready||sending||!agreed())return;
+function explain(){ // say the first thing to fix, and put the cursor there
+  const first=mems.find(m=>m.state==="bad"||m.state==="half");let msg,at=null;
+  if(first&&first.state==="bad"){msg=advice(first.issues[0]);at=/^title/.test(first.issues[0])?first.node.title:first.node.text;}
+  else if(first){msg=first.clean.title?"Add the lesson under the title.":"Add a short title.";at=first.clean.title?first.node.text:first.node.title;}
+  else if(!plan.send.length){msg=mems.some(m=>m.state==="left")?"These lessons are already shared, so there is nothing new to send.":"Write a lesson first.";
+    if(!mems.some(m=>m.state==="left"))at=mems[0].node.title;}
+  else if(plan.errors.length)msg=plan.errors[0];
+  else if(!agreed()){msg="Tick the three statements first.";at=boxes.find(b=>!b.checked);}
+  else msg="Complete the check above first.";
+  say(msg);if(at)at.focus();
+}
+async function send(){
+  if(sending)return;
+  if(ttl){clearTimeout(ttl);await check();} // a click right after typing waits for the check
   $("#gate").querySelectorAll("p.amber").forEach(n=>n.remove());
+  if(!canSend())return explain();
   const memories=plan.send;
   if(VIA_RELAY)return relay(memories);
   const url=FORM+"&memories="+encodeURIComponent(formJson(memories));
