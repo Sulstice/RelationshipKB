@@ -1,5 +1,5 @@
-<p align="center"><img src=".github/logo.svg" width="112" alt="Six small circles joined to one center: many memories, one index"></p>
-
+<!-- <p align="center"><img src=".github/logo.svg" width="112" alt="Six small circles joined to one center: many memories, one index"></p> -->
+<img width="1760" height="1120" alt="RelationshipKB — primary logo@2x (1)" src="https://github.com/user-attachments/assets/6f448cdb-38c3-4323-83a5-38aeee82fd19" />
 <h1 align="center">MemoryKB</h1>
 
 <p align="center">An open-source relationship knowledge base: what people learned about love, with every person removed.</p>
