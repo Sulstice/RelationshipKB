@@ -1,5 +1,5 @@
 ---
-title: 'Deidentified Memory Registry: a global memory built from de-identified lessons'
+title: 'MemoryKB: a de-identified memory registry'
 tags:
   - Python
   - memory
@@ -21,7 +21,7 @@ bibliography: paper.bib
 
 # Summary
 
-AI assistants keep memories about their users. Some hold lessons anyone could use, such as checking units before combining measurements, next to names, dates and personal details. The Deidentified Memory Registry pools those lessons into one global, searchable memory. Contributors open an issue and drop in JSON files of short lessons. A bot checks them against rules that refuse common identifiers, first-person stories and text aimed at an AI, and a maintainer reads every memory before approving it. The bot then rebuilds `global.memory`, one file in the open `dot-memory/0.1` format that holds the memories, an embedding layer fitted on them alone, and a checksum for each layer. One Python script checks, builds, verifies and searches it; only building and verifying need numpy.
+AI assistants keep memories about their users. Some hold lessons anyone could use, such as checking units before combining measurements, next to names, dates and personal details. MemoryKB, a de-identified memory registry, pools those lessons into one global, searchable memory. Contributors open an issue and drop in JSON files of short lessons. A bot checks them against rules that refuse common identifiers, first-person stories and text aimed at an AI, and a maintainer reads every memory before approving it. The bot then rebuilds `global.memory`, one file in the open `dot-memory/0.1` format that holds the memories, an embedding layer fitted on them alone, and a checksum for each layer. One Python script checks, builds, verifies and searches it; only building and verifying need numpy.
 
 # Statement of need
 
