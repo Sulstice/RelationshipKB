@@ -1,6 +1,6 @@
 # The web page and the relay
 
-The web page is [`index.html`](../index.html) at the repository root. [`pages.yml`](../.github/workflows/pages.yml) publishes it at https://sensein.github.io/MemoryKB/ with the three modules it imports from this folder.
+The web page is [`index.html`](../index.html) at the repository root. [`pages.yml`](../.github/workflows/pages.yml) publishes it at https://sensein.github.io/RelationshipKB/ with the three modules it imports from this folder.
 
 | Part | Where it lives | What it does |
 | --- | --- | --- |

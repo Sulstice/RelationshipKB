@@ -113,12 +113,12 @@ function setup({ turnstile } = {}) {
     calls.push({ url, init })
     const json = value => new Response(JSON.stringify(value), { status: 200 })
     if (url.includes("siteverify")) return json({ success: turnstile === "ok" })
-    if (url.endsWith("/repos/sensein/MemoryKB/installation")) return json({ id: 77 })
+    if (url.endsWith("/repos/sensein/RelationshipKB/installation")) return json({ id: 77 })
     if (url.endsWith("/app/installations/77/access_tokens")) return json({ token: "ghs_installation" })
-    if (url.endsWith("/repos/sensein/MemoryKB/issues")) return new Response(JSON.stringify({ number: 12, html_url: "https://github.com/sensein/MemoryKB/issues/12" }), { status: 201 })
+    if (url.endsWith("/repos/sensein/RelationshipKB/issues")) return new Response(JSON.stringify({ number: 12, html_url: "https://github.com/sensein/RelationshipKB/issues/12" }), { status: 201 })
     return new Response("{}", { status: 404 })
   }
-  const env = { GITHUB_APP_ID: "123", GITHUB_APP_PRIVATE_KEY: privateKey, REPOSITORY: "sensein/MemoryKB", ALLOWED_ORIGIN: ORIGIN,
+  const env = { GITHUB_APP_ID: "123", GITHUB_APP_PRIVATE_KEY: privateKey, REPOSITORY: "sensein/RelationshipKB", ALLOWED_ORIGIN: ORIGIN,
                 ...(turnstile !== undefined ? { TURNSTILE_SECRET: "secret" } : {}) }
   return { env, fetch, calls, publicKey }
 }
@@ -133,13 +133,13 @@ test("a submission becomes an issue opened by the App, with a token that can onl
   const { env, fetch, calls, publicKey } = setup()
   const response = await handle(post({ memories: good, consent }), env, { fetch, now: () => 1_800_000_000 })
   assert.equal(response.status, 201)
-  assert.deepEqual(await response.json(), { issue: 12, url: "https://github.com/sensein/MemoryKB/issues/12" })
+  assert.deepEqual(await response.json(), { issue: 12, url: "https://github.com/sensein/RelationshipKB/issues/12" })
   assert.equal(response.headers.get("Access-Control-Allow-Origin"), ORIGIN)
   const jwt = calls[0].init.headers.Authorization.replace("Bearer ", "")
   const [header, claims, signature] = jwt.split(".")
   assert.ok(createVerify("RSA-SHA256").update(`${header}.${claims}`).verify(publicKey, Buffer.from(signature, "base64url")), "a valid RS256 signature")
   assert.deepEqual(JSON.parse(Buffer.from(claims, "base64url")), { iat: 1_800_000_000 - 60, exp: 1_800_000_000 + 540, iss: 123 })
-  assert.deepEqual(JSON.parse(calls[1].init.body), { repositories: ["MemoryKB"], permissions: { issues: "write" } })
+  assert.deepEqual(JSON.parse(calls[1].init.body), { repositories: ["RelationshipKB"], permissions: { issues: "write" } })
   const issue = calls[2]
   assert.equal(issue.init.headers.Authorization, "Bearer ghs_installation")
   assert.deepEqual(JSON.parse(issue.init.body), { title: "Add memories", body: issueBody(good), labels: ["memory"] })

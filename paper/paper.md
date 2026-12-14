@@ -21,7 +21,7 @@ bibliography: paper.bib
 
 # Summary
 
-People learn hard lessons about relationships: how to argue fairly, when to apologize, what to say on a first date. They sit in private chats and AI assistants' memories, next to the names of the people involved. MemoryKB is an open-source relationship knowledge base that pools the lessons and leaves out the people. Contributors write short lessons on its web page, *Secrets*, or in a GitHub issue. A bot checks them against rules that refuse common identifiers, first-person stories and text aimed at an AI, and a maintainer reads every lesson before approving it. The bot then rebuilds `global.memory`, one file in the open `dot-memory/0.1` format that holds the lessons, an embedding layer fitted on them alone, and a checksum for each layer. One Python script checks, builds, verifies and searches it.
+People learn hard lessons about relationships: how to argue fairly, when to apologize, what to say on a first date. They sit in private chats and AI assistants' memories, next to the names of the people involved. MemoryKB is an open-source relationship knowledge base that pools the lessons and leaves out the people. Contributors write short lessons on its web page or in a GitHub issue. A bot checks them against rules that refuse common identifiers, first-person stories and text aimed at an AI, and a maintainer reads every lesson before approving it. The bot then rebuilds `global.memory`, one file in the open `dot-memory/0.1` format that holds the lessons, an embedding layer fitted on them alone, and a checksum for each layer. One Python script checks, builds, verifies and searches it.
 
 # Statement of need
 

@@ -1,5 +1,5 @@
 name: Add memories
-description: Share secrets about love and relationships as short lessons. A bot checks them, a maintainer approves them, and they go into the global memory.
+description: Share what relationships taught you as short lessons. A bot checks them, a maintainer approves them, and they go into the global memory.
 title: Add memories
 labels: [memory]
 body:

@@ -5,7 +5,7 @@ compatibility_date = "2026-12-01"
 workers_dev = true
 
 [vars]
-REPOSITORY = "sensein/MemoryKB"
+REPOSITORY = "sensein/RelationshipKB"
 ALLOWED_ORIGIN = "https://sensein.github.io"
 
 # About 3 submissions a minute from one address (one /64 for IPv6), and about 10 a minute from everyone together, which
