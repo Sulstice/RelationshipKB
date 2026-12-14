@@ -1,5 +1,5 @@
 name: Add memories
-description: Drop in memory files. A bot checks them, a maintainer approves them, and they go into the global memory.
+description: Share secrets about love and relationships as short lessons. A bot checks them, a maintainer approves them, and they go into the global memory.
 title: Add memories
 labels: [memory]
 body:
@@ -10,12 +10,12 @@ body:
 
         ```json
         [
-          {"title": "Smallest test", "text": "Choose the smallest test whose result could change the decision."},
-          {"title": "Access", "text": "Permission to inspect data is not permission to publish it."}
+          {"title": "Listen first", "text": "Ask what your partner needs before you offer a fix."},
+          {"title": "Repair", "text": "After a fight, name what you did wrong before you explain why."}
         ]
         ```
 
-        Write lessons anyone could follow, not stories. Leave out names, places, dates, numbers, links, emails and handles. The full rules are in the README.
+        Write lessons about love, dating or relationships that anyone could follow, not stories. Leave out names, places, dates, numbers, links, emails and handles, and write without "I" or "we". Leave out your partner too: they never agreed to be shared. The rules are in the README, under Algorithm.
 
         **This issue is public as soon as you submit it, and so is any memory the bot refuses.** Check your file first with the command in the README.
 

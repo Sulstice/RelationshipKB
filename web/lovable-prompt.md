@@ -1,3 +1,5 @@
+> **Superseded.** The web page is now [`index.html`](../index.html) in this repository, published by [`pages.yml`](../.github/workflows/pages.yml). This prompt is kept for anyone who wants to build another front end on Lovable.
+
 # The MemoryKB web page: what to give Lovable
 
 Lovable builds the page in a repository of its own. It cannot work inside the registry repository.

@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secrets · an open relationship knowledge base</title>
+<meta name="description" content="Secrets: what people learned about love, dating and relationships, with every person removed. Share a secret, or take them all with you.">
+<style>
+:root{--bg:#04050c;--ink:#e9e6f5;--soft:#a9a6c4;--faint:#77749a;--line:rgba(200,190,255,.14);
+--violet:#b9a8ff;--teal:#8fe3d8;--gold:#f3d7a1;--rose:#f2a7c3;--red:#ff8a8a;--amber:#f3c97a;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+--sans:ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg)}
+body{color:var(--ink);font:16px/1.6 var(--sans)}
+#sky{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
+#voices{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.voice{position:absolute;max-width:260px;font-family:var(--serif);font-style:italic;font-size:14px;line-height:1.45;color:var(--ink);opacity:0;
+  text-shadow:0 0 12px rgba(185,168,255,.6);transition:opacity 2.2s ease,transform 9s linear;white-space:normal}
+.voice small{display:block;font-style:normal;font-family:var(--sans);font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--faint);margin-top:4px;text-shadow:none}
+body:not(.home) #voices{opacity:.25}
+.veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(4,5,12,0) 55%,rgba(4,5,12,.8) 100%);transition:background 1s}
+body:not(.home) .veil{background:rgba(4,5,12,.55)}
+a{color:var(--teal)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+header{position:fixed;top:0;left:0;right:0;height:64px;display:flex;align-items:center;padding:0 28px;z-index:5}
+header .mark{font-family:var(--serif);font-size:21px;color:var(--ink);text-decoration:none;margin-right:auto;background:none;border:0;cursor:pointer;padding:0}
+header nav{display:flex;gap:4px;background:rgba(12,12,28,.5);border:1px solid var(--line);border-radius:99px;padding:4px;backdrop-filter:blur(10px)}
+header nav button{background:none;border:0;color:var(--soft);font:14px var(--sans);padding:7px 16px;border-radius:99px;cursor:pointer;transition:all .3s}
+header nav button:hover{color:var(--ink)}
+header nav button[aria-current=page]{background:rgba(185,168,255,.16);color:var(--ink)}
+#calm{margin-left:14px;background:none;border:1px solid var(--line);color:var(--soft);border-radius:99px;padding:6px 12px;font:13px var(--sans);cursor:pointer}
+#calm:hover{color:var(--ink)}
+main{position:fixed;inset:64px 0 0;z-index:3}
+.view{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px 28px 28px;opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s}
+.view.on{opacity:1;visibility:visible}
+.view .card{max-height:100%;overflow:auto}
+/* home */
+#home{justify-content:flex-start;pointer-events:none}
+#home .intro{max-width:520px;margin-left:4vw;pointer-events:auto}
+.eyebrow{font-size:12px;letter-spacing:.35em;text-transform:uppercase;color:var(--soft);margin:0 0 20px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5.6vw,80px);line-height:1.03;margin:0;letter-spacing:-.015em;
+  background:linear-gradient(100deg,var(--ink) 20%,var(--violet) 55%,var(--teal) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--soft);font-size:clamp(15px,1.4vw,18px);margin:22px 0 0;max-width:460px}
+.actions{display:flex;gap:14px;margin-top:36px;flex-wrap:wrap}
+.btn{font:15px var(--sans);border-radius:99px;padding:13px 26px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:10px;transition:all .4s}
+.btn.primary{background:linear-gradient(120deg,var(--violet),var(--teal));color:#0b0a18;border:0;box-shadow:0 0 40px rgba(185,168,255,.35)}
+.btn.primary:hover:not(:disabled){box-shadow:0 0 60px rgba(143,227,216,.55)}
+.btn.ghost{background:rgba(255,255,255,.04);color:var(--ink);border:1px solid var(--line);backdrop-filter:blur(6px)}
+.btn.ghost:hover{border-color:var(--violet)}
+.btn:disabled,.btn[aria-disabled=true]{opacity:.35;cursor:not-allowed;box-shadow:none}
+#tip{position:fixed;z-index:6;pointer-events:none;max-width:280px;background:rgba(12,12,26,.88);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;display:none;backdrop-filter:blur(8px)}
+#tip b{font-family:var(--serif);font-weight:400;font-size:15px;display:block;color:var(--gold)}
+/* cards */
+.card{width:min(820px,100%);background:rgba(12,12,28,.72);border:1px solid var(--line);border-radius:22px;padding:36px 40px;backdrop-filter:blur(16px);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,3.4vw,40px);margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--soft);margin:0 0 22px}
+.k{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--violet);margin:0 0 12px}
+.small{font-size:13px;color:var(--faint)}
+/* upload */
+.drop{position:relative;border:1.5px dashed rgba(185,168,255,.35);border-radius:18px;padding:18px;transition:all .3s;background:rgba(255,255,255,.02)}
+.drop.over{border-color:var(--teal);background:rgba(143,227,216,.06);box-shadow:0 0 40px rgba(143,227,216,.15) inset}
+.drop textarea{width:100%;min-height:170px;background:transparent;border:0;outline:none;resize:none;color:var(--ink);font:17px/1.55 var(--serif)}
+.drop textarea::placeholder{color:#605d80}
+.drop .row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px;flex-wrap:wrap}
+.linkbtn{background:none;border:0;color:var(--teal);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.files{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.files span{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--soft)}
+.files button{background:none;border:0;color:var(--faint);cursor:pointer;margin-left:4px}
+.scrub{margin-top:18px;display:none}
+.scrub.on{display:block}
+.scrub pre{white-space:pre-wrap;word-break:break-word;font:15px/1.6 var(--serif);color:var(--soft);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:14px 16px;max-height:160px;overflow:auto;margin:8px 0 0}
+.scrub mark{background:rgba(242,167,195,.18);color:var(--rose);border-radius:4px;padding:0 3px;font-family:var(--sans);font-size:12px}
+.found{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.found span{font-size:12px;color:var(--rose);border:1px solid rgba(242,167,195,.3);border-radius:99px;padding:2px 9px}
+label.agree{display:flex;gap:10px;margin:14px 0 0;color:var(--soft);font-size:14px;cursor:pointer}
+label.agree input{accent-color:var(--violet);width:17px;height:17px;margin-top:2px;flex:none}
+.gate{margin-top:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sent{display:none;text-align:center;padding:20px 0}
+.sent.on{display:block}
+.sent h2{color:var(--gold)}
+.journey{display:flex;justify-content:center;gap:0;margin:26px 0 6px;flex-wrap:wrap}
+.journey div{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);padding:0 14px;position:relative}
+.journey div.on{color:var(--gold)}
+.journey div+div::before{content:"→";position:absolute;left:-6px;color:var(--faint)}
+/* download */
+.formats{margin-top:16px;font-size:14px;color:var(--soft)}
+.formats button{background:none;border:0;color:var(--teal);font:inherit;text-decoration:underline;cursor:pointer;padding:0 4px}
+/* about */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.flow div{border-top:1px solid var(--line);padding-top:14px}
+.flow b{font-family:var(--serif);font-weight:400;font-size:20px;display:block;color:var(--gold);margin-bottom:4px}
+.flow p{margin:0;font-size:14px;color:var(--soft)}
+.never{margin-top:24px;font-size:14px;color:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{border:1px solid var(--line);border-radius:16px;padding:18px}
+.stat .n{font-family:var(--serif);font-size:42px;line-height:1}
+.stat .l{font-size:13px;color:var(--soft);margin-top:8px}
+.words{margin-top:20px;font-family:var(--serif);line-height:1.9;color:var(--faint);font-size:15px}
+.words span{margin-right:10px} .words .big{color:var(--violet);font-size:19px} .words .mid{color:var(--soft)}
+.red{color:var(--red)} .amber{color:var(--amber)} .ok{color:var(--teal)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mem{position:relative;padding:4px 0 14px}
+.mem+.mem{border-top:1px solid var(--line);padding-top:16px}
+.mem input,.mem textarea{width:100%;background:transparent;border:0;outline:none;color:var(--ink);font-family:var(--serif)}
+.mem input{font-size:21px;padding:2px 36px 4px 0}
+.mem textarea{min-height:84px;resize:vertical;font-size:17px;line-height:1.55}
+.mem input::placeholder,.mem textarea::placeholder{color:#605d80}
+.mem input:focus-visible,.mem textarea:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}
+.mem .count{font-size:12px;color:var(--faint)}
+.mem .drop-it{position:absolute;top:2px;right:0;background:none;border:0;color:var(--faint);font-size:20px;cursor:pointer;line-height:1}
+.mem .drop-it:hover{color:var(--rose)}
+.found .ok{color:var(--teal);border-color:rgba(143,227,216,.3)}
+.found .amber{color:var(--amber);border-color:rgba(243,201,122,.3)}
+.found .quiet{color:var(--faint);border-color:var(--line)}
+fieldset.agreements{border:0;margin:0;padding:0}
+#human{margin-top:14px}
+@media(max-width:760px){header{padding:0 12px}header .mark{display:none}header nav button{padding:7px 10px;font-size:13px}#calm{display:none}
+  #home{justify-content:center;align-items:flex-end;padding-bottom:40px}#home .intro{margin:0;text-align:center}.actions{justify-content:center}
+  .flow,.stats{grid-template-columns:1fr 1fr}.card{padding:24px}}
+@media (prefers-reduced-motion:reduce){.view,.voice{transition:none}}
+</style>
+</head>
+<body class="home">
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="voices" aria-hidden="true"></div>
+<div class="veil" aria-hidden="true"></div>
+<div id="tip" aria-hidden="true"></div>
+
+<header>
+  <button class="mark" type="button" data-go="home">Secrets</button>
+  <nav aria-label="Pages">
+    <button type="button" data-go="home" aria-current="page">Home</button>
+    <button type="button" data-go="upload">Upload</button>
+    <button type="button" data-go="download">Download</button>
+    <button type="button" data-go="about">About</button>
+    <button type="button" data-go="stats">Stats</button>
+  </nav>
+  <button id="calm" type="button" aria-pressed="false">Pause motion</button>
+</header>
+
+<main>
+<section id="home" class="view on" aria-label="Home">
+  <div class="intro">
+    <p class="eyebrow">An open relationship knowledge base</p>
+    <h1>Everything we learned about love, held in one mind.</h1>
+    <p class="lede">Every neuron is a secret someone shared about love, dating or living together. The names are gone and only the lesson remains. Signals pass between the ones that are alike, so what one person learned the hard way, anyone can learn.</p>
+    <div class="actions">
+      <button class="btn primary" type="button" data-go="upload">Share a secret</button>
+      <button class="btn ghost" type="button" id="dlHero">Download every secret</button>
+    </div>
+  </div>
+</section>
+
+<section id="upload" class="view" aria-label="Upload">
+  <div class="card">
+    <div id="form">
+      <p class="k">Upload</p>
+      <h2>Tell the world a secret.</h2>
+      <p class="sub">Share one thing you learned about love, dating or relationships, as a lesson anyone could use: a short title, and the lesson in 40 words or fewer. Write it without I or we, and leave out names, places, dates, numbers, links and handles. Your browser checks each secret with the registry's own rules as you type. Everything you send is public.</p>
+      <div class="drop" id="drop">
+        <div id="list"></div>
+        <div class="row">
+          <button class="linkbtn" type="button" id="add">Add another secret</button>
+          <span class="small">Have secrets in .json files? Drop them here, or <button class="linkbtn" type="button" id="pick">choose them</button><input type="file" id="file" accept=".json,application/json,.txt,.md,text/plain" multiple hidden></span>
+        </div>
+        <div class="files" id="files" aria-live="polite"></div>
+      </div>
+      <div class="scrub" id="scrub">
+        <p class="k" style="margin:0">What will be public</p>
+        <pre id="clean"></pre>
+        <p class="small" style="margin:8px 0 0">These exact words go into a public GitHub issue. The registry's bot checks them again there, and a person reads every word before they join the global memory.</p>
+      </div>
+      <fieldset class="agreements"><legend class="sr">Before you send</legend><div id="agree"></div></fieldset>
+      <div id="human"></div>
+      <div class="gate" id="gate"></div>
+    </div>
+    <div class="sent" id="sent" aria-live="polite">
+      <h2>Your secret is on its way.</h2>
+      <p class="sub">Watch the golden light join the mind.</p>
+      <div class="journey"><div class="on">Sent</div><div>Checked</div><div>Approved</div><div>Joined</div></div>
+      <p class="sub" id="sentNote"></p>
+      <p class="small">The bot checks your secrets and answers on the issue. A maintainer reads every word, and when they approve, your secrets join the others and appear here.</p>
+      <button class="btn ghost" type="button" id="again">Share another</button>
+    </div>
+  </div>
+</section>
+
+<section id="download" class="view" aria-label="Download">
+  <div class="card">
+    <p class="k">Download</p>
+    <h2>Take every secret with you.</h2>
+    <p class="sub">One small file, global.memory, holds every secret, its words and its place in the shared mind. Give it to an AI assistant, a search tool, or read it yourself.</p>
+    <button class="btn primary" type="button" id="dlMain">Download global.memory</button>
+    <p class="formats">Also as <button data-ex="markdown" type="button">Markdown for AI agents</button>·<button data-ex="jsonl" type="button">JSONL with vectors</button>·<button data-ex="csv" type="button">CSV</button></p>
+  </div>
+</section>
+
+<section id="about" class="view" aria-label="About">
+  <div class="card">
+    <p class="k">About</p>
+    <h2>How a secret loses its people.</h2>
+    <p class="sub">Only the lesson is kept, never the people it came from: not you, and not the partner who never agreed to be shared. Rules catch the shapes of personal details, and a person reads every word.</p>
+    <div class="flow">
+      <div><b>Write</b><p>Write what you learned about love as a short, general lesson. Your browser checks it with the registry's rules, which catch shapes such as emails, links, phone numbers and dates. They miss some names, so read it twice.</p></div>
+      <div><b>Send</b><p>It becomes a public GitHub issue, which shows your GitHub account. Once a relay is set up, the MemoryKB bot can open it for you instead, with no account shown.</p></div>
+      <div><b>Review</b><p>The bot checks every secret again and answers on the issue. A maintainer reads every word and approves it.</p></div>
+      <div><b>Join</b><p>The secret is added and global.memory is rebuilt. Each lesson becomes a neuron near the ones whose words it shares.</p></div>
+    </div>
+    <div class="never">No accounts, cookies or analytics. The page reads global.memory from GitHub, and nothing you write leaves your browser until you press Send. Code under MIT; every memory in the public domain under CC0 1.0. <a href="https://github.com/sensein/MemoryKB#readme" target="_blank" rel="noopener">Read how it works</a>.</div>
+  </div>
+</section>
+
+<section id="stats" class="view" aria-label="Stats">
+  <div class="card">
+    <p class="k">Stats</p>
+    <h2>The mind, today.</h2>
+    <p class="sub">Read live from global.memory itself.</p>
+    <div class="stats">
+      <div class="stat"><div class="n" id="sM">–</div><div class="l">secrets</div></div>
+      <div class="stat"><div class="n" id="sW">–</div><div class="l">words it understands</div></div>
+      <div class="stat"><div class="n" id="sD">–</div><div class="l">dimensions of meaning</div></div>
+      <div class="stat"><div class="n" id="sB">–</div><div class="l">kilobytes in total</div></div>
+    </div>
+    <div class="words" id="words"></div>
+    <p class="small" id="verify">Checking the file's checksums…</p>
+  </div>
+</section>
+</main>
+
+<script type="module">
+// The registry's own code: the rules the bot checks (web/checks.js, from .github/memory.py) and a reader for
+// global.memory (web/registry.js). The web tests check both against the bot.
+import { problems, normalize, CONSENTS, FORM_CONSENTS, formJson, listJson } from "./web/checks.js";
+import { read, checksums, stats as measure, exportAs, offer, tokenize, fingerprint } from "./web/registry.js";
+import RULES from "./web/rules.js";
+
+const REPO="https://github.com/sensein/MemoryKB";
+const DATA="https://raw.githubusercontent.com/sensein/MemoryKB/main/global.memory"; // always the latest build
+const FORM=REPO+"/issues/new?template=add-memories.yml"; // the issue form the bot reads
+const RELAY_URL=""; // the relay in web/relay.js: set it to send with no GitHub account (web/README.md says how)
+const TURNSTILE_SITE_KEY=""; // set it when the relay asks for a Cloudflare Turnstile check
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $=s=>document.querySelector(s);
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==="class")e.className=v;else if(x==="text")e.textContent=v;else e.setAttribute(x,v);}k.forEach(c=>e.append(c));return e;};
+
+// ---------- pages ----------
+const PAGES=["home","upload","download","about","stats"];
+function go(p,push=true){if(!PAGES.includes(p))p="home";
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id===p));
+  document.querySelectorAll("header nav button").forEach(b=>b.dataset.go===p?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  document.body.classList.toggle("home",p==="home");
+  if(push)history.replaceState(null,"","#"+p);
+  if(p==="stats")stats();
+  const f=document.querySelector(`#${p} h1, #${p} h2`);if(f&&p!=="home"){f.setAttribute("tabindex","-1");f.focus({preventScroll:true});}
+}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+addEventListener("hashchange",()=>go(location.hash.slice(1),false));
+
+// ---------- data ----------
+let D=null;
+async function loadData(){
+  const r=await fetch(DATA,{cache:"no-cache"});if(!r.ok)throw new Error(`GitHub answered ${r.status}`);
+  const g=read(new Uint8Array(await r.arrayBuffer()));
+  D={...g,vec:g.vector};
+}
+
+// ---------- the mind: neurons in space, shaped like a brain ----------
+const cv=$("#sky"),cx=cv.getContext("2d");
+let W,H,dpr,stars=[],bg=[],links=[],signals=[],meteors=[],paused=false,hover=-1,mouse={x:-1e4,y:-1e4},arrivals=[],lastT=0,B={x:0,y:0,s:1};
+const HUES=[[185,168,255],[143,227,216],[243,215,161],[242,167,195]];
+const rgba=(h,a)=>`rgba(${h[0]},${h[1]},${h[2]},${a})`;
+let neb=null;
+// side view of a brain in unit space: cerebrum, cerebellum, brainstem
+function inBrain(x,y){
+  const cer=((x)/1.0)**2+((y+.05)/.68)**2<1 && y<.42-.0*x;
+  const temporal=((x+.05)/.75)**2+((y-.25)/.32)**2<1;
+  const cbl=((x-.58)/.3)**2+((y-.5)/.19)**2<1;
+  const stem=x>.18&&x<.36&&y>.3&&y<.95&&Math.abs(x-.27-(y-.3)*.08)<.08;
+  return cer||temporal||cbl||stem;
+}
+function brainPt(){for(;;){const x=Math.random()*2-1,y=Math.random()*2-.9;if(inBrain(x,y))return[x,y];}}
+const toScr=([x,y])=>[B.x+x*B.s,B.y+y*B.s];
+function makeNebula(){neb=document.createElement("canvas");neb.width=Math.max(1,W/2);neb.height=Math.max(1,H/2);const n=neb.getContext("2d");
+  for(let i=0;i<16;i++){const[x,y]=i<8?toScr(brainPt()).map(v=>v/2):[Math.random()*W/2,Math.random()*H/2];const r=40+Math.random()*Math.max(W,H)/5,h=HUES[i%4];
+    const g=n.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgba(h,.05+Math.random()*.05));g.addColorStop(1,rgba(h,0));n.fillStyle=g;n.fillRect(0,0,W/2,H/2);}}
+function branch(x,y,ang,len,depth,out){const x2=x+Math.cos(ang)*len,y2=y+Math.sin(ang)*len;out.push([x,y,x2,y2,depth]);
+  if(depth<3){const n=depth===0?2:Math.random()<.6?2:1;for(let i=0;i<n;i++)branch(x2,y2,ang+(Math.random()-.5)*1.3,len*(.55+Math.random()*.2),depth+1,out);}}
+function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+  const narrow=W<760;B={x:narrow?W/2:W*.66,y:narrow?H*.36:H*.47,s:narrow?Math.min(W*.42,H*.3):Math.min(W*.27,H*.42)};
+  const n=Math.min(narrow?260:600,Math.floor(W*H/2600));
+  bg=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,z:Math.random(),tw:Math.random()*6.3,h:HUES[Math.random()*4|0]}));
+  makeNebula();place();if(reduced)draw(performance.now());}
+function place(){
+  const G=W<760?70:150;
+  const ghosts=Array.from({length:G},()=>{const[bx,by]=toScr(brainPt());return{bx,by,z:.2+Math.random()*.3,h:HUES[Math.random()*4|0],ph:Math.random()*6.3,ghost:true};});
+  let real=[];
+  if(D){const a=D.k>=3?1:0,b=D.k>=3?2:1;
+    const xs=D.records.map((_,i)=>D.vec(i)[a]),ys=D.records.map((_,i)=>D.vec(i)[b]);
+    const nx=v=>(v-Math.min(...xs))/((Math.max(...xs)-Math.min(...xs))||1),ny=v=>(v-Math.min(...ys))/((Math.max(...ys)-Math.min(...ys))||1);
+    real=D.records.map((r,i)=>{const v=D.vec(i);let p=[(nx(v[a])-.5)*1.4,(ny(v[b])-.5)*.9-.05];if(!inBrain(...p))p=[p[0]*.7,p[1]*.7];const[bx,by]=toScr(p);
+      return{bx,by,z:.9,h:HUES[i%4],ph:Math.random()*6.3,r,i};});}
+  stars=[...real,...ghosts];signals=[];arrivals=[];hover=-1; // a resize or new data makes new links, so old signals have nowhere to go
+  stars.forEach(s=>{s.den=[];const k=s.ghost?4:7;for(let j=0;j<k;j++)branch(0,0,j/k*6.28+Math.random()*.5,(s.ghost?14:30)*s.z*(0.8+Math.random()*.5)*(W<760?.7:1),0,s.den);});
+  links=[];const seen=new Set();
+  stars.forEach((s,i)=>{let cand;
+    if(!s.ghost&&D){const v=D.vec(s.i);cand=real.filter(o=>o!==s).map(o=>{const w=D.vec(o.i);let d=0;for(let q=0;q<D.k;q++)d+=v[q]*w[q];return[stars.indexOf(o),-d];}).slice(0);
+      cand.sort((p,q)=>p[1]-q[1]);cand=cand.slice(0,2).concat(stars.map((o,j)=>[j,Math.hypot(o.bx-s.bx,o.by-s.by)]).filter(x=>stars[x[0]].ghost).sort((p,q)=>p[1]-q[1]).slice(0,3));}
+    else cand=stars.map((o,j)=>[j,Math.hypot(o.bx-s.bx,o.by-s.by)]).filter(x=>x[0]!==i).sort((p,q)=>p[1]-q[1]).slice(0,3);
+    cand.forEach(([j])=>{const key=Math.min(i,j)+"-"+Math.max(i,j);if(seen.has(key))return;seen.add(key);
+      links.push({a:i,b:j,bend:(Math.random()-.5)*.5,strong:!stars[i].ghost&&!stars[j].ghost});});});
+}
+function pos(s,t){const k=reduced?0:1;const px=(mouse.x>-1e3?(mouse.x-W/2):0)*.012*s.z,py=(mouse.y>-1e3?(mouse.y-H/2):0)*.012*s.z;
+  return[s.bx+Math.sin(t/9000+s.ph)*6*k-px*k,s.by+Math.cos(t/11000+s.ph)*5*k-py*k];}
+function ctrl(a,b,bend){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1];return[mx-dy*bend,my+dx*bend];}
+function qp(a,c,b,u){const v=1-u;return[v*v*a[0]+2*v*u*c[0]+u*u*b[0],v*v*a[1]+2*v*u*c[1]+u*u*b[1]];}
+function glow(x,y,r,h,a){const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgba(h,a));g.addColorStop(1,rgba(h,0));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();}
+function fire(li,from){if(signals.length>140)return;const L=links[li];signals.push({li,u:0,dir:from===L.a?1:-1,sp:.006+Math.random()*.008,h:stars[from].h});}
+function wake(i,t){stars[i].flash=t;links.forEach((l,j)=>{if(l.a===i||l.b===i)fire(j,i);});}
+function draw(t){
+  const dt=Math.min(50,t-(lastT||t));lastT=t;
+  cx.globalCompositeOperation="source-over";cx.fillStyle="#04050c";cx.fillRect(0,0,W,H);
+  cx.globalAlpha=.9;cx.drawImage(neb,Math.sin(t/40000)*20-20,Math.cos(t/50000)*20-20,W+40,H+40);cx.globalAlpha=1;
+  cx.globalCompositeOperation="lighter";
+  for(const s of bg){const a=(.15+.5*s.z)*(.6+.4*Math.sin(t/900*(.5+s.z)+s.tw));const ox=(mouse.x>-1e3?(mouse.x-W/2):0)*.004*s.z;
+    cx.fillStyle=rgba(s.h,a);cx.fillRect(s.x-ox,s.y,s.z>.9?1.6:1,s.z>.9?1.6:1);}
+  const P=stars.map(s=>pos(s,t));
+  links.forEach(L=>{const a=P[L.a],b=P[L.b],c=ctrl(a,b,L.bend);const al=L.strong?.2:.07;
+    cx.strokeStyle=rgba(stars[L.a].h,al);cx.lineWidth=L.strong?1.1:.6;cx.beginPath();cx.moveTo(...a);cx.quadraticCurveTo(...c,...b);cx.stroke();});
+  stars.forEach((s,i)=>{const[x,y]=P[i],on=i===hover,br=.5+.5*Math.sin(t/2200+s.ph);cx.lineWidth=s.ghost?.5:.8;
+    for(const[x1,y1,x2,y2,d]of s.den){cx.strokeStyle=rgba(s.h,(s.ghost?.09:.25+(on?.3:0))*(1-d*.22)*(.7+.3*br));cx.beginPath();cx.moveTo(x+x1,y+y1);cx.lineTo(x+x2,y+y2);cx.stroke();}
+    glow(x,y,(s.ghost?12:on?80:46)*s.z*(1+.12*br),s.h,s.ghost?.1:on?.42:.22);
+    glow(x,y,(s.ghost?2.5:8)*(1+.2*br),[255,250,240],s.ghost?.4:on?1:.8);});
+  if(!reduced&&Math.random()<.12&&links.length){const li=Math.random()*links.length|0;fire(li,Math.random()<.5?links[li].a:links[li].b);}
+  signals=signals.filter(S=>{S.u+=S.sp*dt/16;const L=links[S.li],a=P[L.a],b=P[L.b],c=ctrl(a,b,L.bend);const u=S.dir>0?S.u:1-S.u;
+    for(let k=0;k<5;k++){const uu=S.dir>0?u-k*.015:u+k*.015;if(uu<0||uu>1)continue;const[x,y]=qp(a,c,b,uu);glow(x,y,k?3.5:7,S.h,(k?.22:.85)*(1-k/5));}
+    if(S.u>=1){const end=S.dir>0?L.b:L.a;stars[end].flash=t;
+      if(Math.random()<.4){const nxt=[];links.forEach((l,j)=>{if(j!==S.li&&(l.a===end||l.b===end))nxt.push(j);});if(nxt.length)fire(nxt[Math.random()*nxt.length|0],end);}return false;}return true;});
+  stars.forEach((s,i)=>{if(s.flash&&t-s.flash<900){const f=1-(t-s.flash)/900;const[x,y]=P[i];glow(x,y,(s.ghost?24:60)*f+8,s.h,.3*f);
+    if(!s.ghost){cx.strokeStyle=rgba(s.h,.5*f);cx.lineWidth=1;cx.beginPath();cx.arc(x,y,(1-f)*70+8,0,7);cx.stroke();}}});
+  if(!reduced&&Math.random()<.01){const fromLeft=Math.random()<.5;meteors.push({x:fromLeft?Math.random()*W*.5:W*.5+Math.random()*W*.5,y:-20,vx:(fromLeft?1:-1)*(4+Math.random()*3),vy:2.5+Math.random()*2,life:1,h:HUES[Math.random()*4|0]});}
+  meteors=meteors.filter(m=>{m.x+=m.vx*dt/16;m.y+=m.vy*dt/16;m.life-=.006*dt/16;
+    const g=cx.createLinearGradient(m.x,m.y,m.x-m.vx*22,m.y-m.vy*22);g.addColorStop(0,rgba([255,255,255],.9*m.life));g.addColorStop(.3,rgba(m.h,.4*m.life));g.addColorStop(1,rgba(m.h,0));
+    cx.strokeStyle=g;cx.lineWidth=1.6;cx.beginPath();cx.moveTo(m.x,m.y);cx.lineTo(m.x-m.vx*22,m.y-m.vy*22);cx.stroke();glow(m.x,m.y,6,[255,255,255],.8*m.life);
+    for(let i=0;i<stars.length;i++){const[x,y]=P[i];if(Math.hypot(x-m.x,y-m.y)<20){wake(i,t);return false;}}
+    return m.life>0&&m.y<H+40;});
+  arrivals=arrivals.filter(a=>{a.p=Math.min(1,a.p+.004*dt/16);const e=1-Math.pow(1-a.p,3),x=a.x0+(a.x1-a.x0)*e,y=a.y0+(a.y1-a.y0)*e+Math.sin(a.p*9)*20*(1-a.p);
+    glow(x,y,36,[243,215,161],.6);glow(x,y,5,[255,255,255],.95);if(a.p>=1)wake(a.s,t);return a.p<1;});
+  stars.forEach(s=>s._p=null);P.forEach((p,i)=>stars[i]._p=p);
+}
+function loop(t){if(!paused&&!document.hidden)draw(t);requestAnimationFrame(loop);}
+addEventListener("resize",size);
+$("#calm").onclick=e=>{paused=!paused;e.currentTarget.setAttribute("aria-pressed",paused);e.currentTarget.textContent=paused?"Resume motion":"Pause motion";$("#voices").style.display=paused?"none":"";};
+const tip=$("#tip");
+addEventListener("pointermove",e=>{mouse={x:e.clientX,y:e.clientY};if(!document.body.classList.contains("home")||!stars.length||e.target.closest(".card,header,.intro")){hover=-1;tip.style.display="none";return;}
+  const h=stars.findIndex(s=>!s.ghost&&s._p&&Math.hypot(s._p[0]-e.clientX,s._p[1]-e.clientY)<28);
+  if(h>=0&&h!==hover)wake(h,performance.now());hover=h;
+  if(hover>=0){const r=stars[hover].r;tip.textContent="";tip.append(el("b",{text:r.title}),document.createTextNode(r.text));tip.style.display="block";
+    tip.style.left=Math.min(e.clientX+16,W-300)+"px";tip.style.top=(e.clientY+16)+"px";}else tip.style.display="none";});
+
+// ---------- voices: memories surfacing from the mind ----------
+const VOICE_TAGS=["a secret from someone","learned the hard way","shared, without a name","one of many","kept by everyone"];
+let vi=0;
+function voice(){
+  if(!D||paused||document.hidden||reduced||!stars.length)return;
+  const real=stars.filter(s=>!s.ghost);const s=real[vi%real.length],r=s.r;vi++;
+  const p=s._p||[s.bx,s.by];
+  const v=el("div",{class:"voice"},document.createTextNode(`“${r.text}”`),el("small",{text:VOICE_TAGS[vi%VOICE_TAGS.length]}));
+  const minL=W<760?16:Math.max(16,($(".intro").getBoundingClientRect().right||0)+24);const left=Math.max(minL,Math.min(W-280,p[0]+(p[0]>B.x?20:-280))),top=Math.max(70,Math.min(H-120,p[1]-20));
+  v.style.left=left+"px";v.style.top=top+"px";$("#voices").append(v);
+  stars[stars.indexOf(s)].flash=performance.now();wake(stars.indexOf(s),performance.now());
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{v.style.opacity=.85;v.style.transform="translateY(-24px)";}));
+  setTimeout(()=>v.style.opacity=0,5200);setTimeout(()=>v.remove(),8000);
+}
+
+// ---------- upload: memories in, checked with the bot's own rules ----------
+// With RELAY_URL the MemoryKB bot opens the issue, so it shows no account. Without it, GitHub's issue form opens
+// with the memories filled in, and the issue shows the person's account. Either way the bot reads the same issue.
+const VIA_RELAY=!!RELAY_URL,consents=VIA_RELAY?CONSENTS:FORM_CONSENTS,WORDS=RULES.limits.text.words;
+const blank=()=>({title:"",text:""});
+let mems=[blank()],plan={send:[],errors:[]},ready=false,sending=false,token="",run=0,ttl=0;
+const list=$("#list"),drop=$("#drop");
+function render(){list.textContent="";mems.forEach((m,i)=>list.append(editor(m,i+1)));check();}
+function editor(m,n){
+  const title=el("input",{type:"text",placeholder:"A short title",autocomplete:"off","aria-label":`Title of secret ${n}`});
+  const text=el("textarea",{placeholder:`The lesson, in ${WORDS} words or fewer. For example: Ask what your partner needs before you offer a fix.`,"aria-label":`Lesson of secret ${n}`});
+  const x=el("button",{type:"button",class:"drop-it","aria-label":`Remove secret ${n}`,text:"×"});
+  const count=el("span",{class:"count"}),found=el("div",{class:"found"});
+  title.value=m.title;text.value=m.text;
+  title.oninput=()=>{m.title=title.value;soon();};text.oninput=()=>{m.text=text.value;soon();};
+  x.onclick=()=>{mems.splice(mems.indexOf(m),1);if(!mems.length)mems.push(blank());render();};
+  m.node={count,found};
+  return el("div",{class:"mem"},x,title,text,count,found);
+}
+const soon=()=>{ready=false;gate();clearTimeout(ttl);ttl=setTimeout(check,200);}; // never send words the check has not seen
+const chip=(text,kind)=>el("span",{class:kind,text});
+async function check(){
+  const mine=++run,seen=new Map(),known=new Set(D?D.records.map(r=>r.id):[]);let half=false;
+  for(const m of mems){
+    m.clean={title:normalize(m.title),text:normalize(m.text)};m.issues=[];m.note="";
+    const words=m.clean.text?m.clean.text.split(" ").length:0;
+    m.node.count.textContent=`${words} of ${WORDS} words`;m.node.count.className="count"+(words>WORDS?" red":"");
+    m.state=!m.clean.title&&!m.clean.text?"empty":!m.clean.title||!m.clean.text?"half":"full";
+    if(m.state==="half")half=true;
+  }
+  for(const m of mems){if(m.state!=="full")continue; // the bot leaves out repeats before it checks anything
+    const id=await fingerprint(m.clean.text);if(mine!==run)return;
+    if(known.has(id)){m.state="left";m.note="already shared, so it is left out";}
+    else if(seen.has(id)){m.state="left";m.note=`the same words as secret ${mems.indexOf(seen.get(id))+1}, so it is sent once`;}
+    else{seen.set(id,m);m.issues=problems(m.clean);m.state=m.issues.length?"bad":"good";}}
+  const offered=mems.filter(m=>["good","bad","left"].includes(m.state));
+  plan=await offer(D||{records:[]},offered.map(m=>m.clean));if(mine!==run)return;
+  for(const m of mems){const f=m.node.found;f.textContent="";
+    if(m.state==="half")f.append(chip(m.clean.title?"add the lesson":"add a title","quiet"));
+    if(m.state==="bad")m.issues.forEach(p=>f.append(chip(p,"")));
+    if(m.state==="left")f.append(chip(m.note,"amber"));
+    if(m.state==="good")f.append(chip("passes the automatic checks","ok"));}
+  const bad=mems.some(m=>m.state==="bad");
+  const sc=$("#scrub");sc.classList.toggle("on",plan.send.length>0&&!bad);$("#clean").textContent=plan.send.length?listJson(plan.send):"";
+  ready=plan.send.length>0&&!bad&&!half&&!plan.errors.length;
+  gate();
+}
+$("#add").onclick=()=>{mems.push(blank());render();list.lastChild.querySelector("input").focus();};
+
+// memory files dropped or chosen; any other text goes into a new memory, to be written down to a lesson
+const files=e=>[...(e.dataTransfer?.types||[])].includes("Files"); // text dragged into a field goes in as usual
+drop.addEventListener("dragover",e=>{if(!files(e))return;e.preventDefault();drop.classList.add("over");});
+drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
+drop.addEventListener("drop",e=>{drop.classList.remove("over");if(!files(e))return;e.preventDefault();e.stopPropagation();addFiles(e.dataTransfer.files);});
+$("#pick").onclick=()=>$("#file").click();$("#file").onchange=()=>{addFiles($("#file").files);$("#file").value="";};
+addEventListener("dragover",e=>{if($("#upload").classList.contains("on")&&files(e))e.preventDefault();});
+addEventListener("drop",e=>{if($("#upload").classList.contains("on")&&files(e)&&!e.target.closest("#drop")){e.preventDefault();addFiles(e.dataTransfer.files);}});
+const fileNote=(m,warn)=>$("#files").append(el("span",{class:warn?"amber":"",text:m}));
+function memoriesIn(text){let v;try{v=JSON.parse(text.replace(/^﻿/,""));}catch{return null;}
+  return Array.isArray(v)&&v.length&&v.every(m=>m&&typeof m==="object"&&!Array.isArray(m)&&Object.keys(m).sort().join()==="text,title"&&typeof m.title==="string"&&typeof m.text==="string")?v:null;}
+async function addFiles(chosen){const files=[...chosen];$("#files").textContent="";
+  for(const f of files){
+    if(f.size>65536){fileNote(`${f.name} is larger than 64 KB, so it was skipped`,true);continue;}
+    const t=await f.text();if(/\u0000/.test(t)){fileNote(`${f.name} is not a text file, so it was skipped`,true);continue;}
+    const found=memoriesIn(t);
+    mems=mems.filter(m=>normalize(m.title)||normalize(m.text));
+    if(found){mems.push(...found.map(m=>({title:m.title,text:m.text})));fileNote(`${f.name}: ${found.length} ${found.length>1?"secrets":"secret"}`);}
+    else if(/\.json$/i.test(f.name)||/^\s*[\[{]/.test(t)){fileNote(`${f.name} is not a file of secrets: it must be a JSON list like [{"title": "...", "text": "..."}]`,true);}
+    else{mems.push({title:"",text:normalize(t)});fileNote(`${f.name} went into a new secret: write it down to one lesson of ${WORDS} words or fewer, with a title`,true);}
+    if(!mems.length)mems.push(blank());
+  }
+  render();}
+
+// the three statements the issue form asks for
+const boxes=Object.entries(consents).map(([key,label])=>{const i=el("input",{type:"checkbox",id:"ok-"+key});i.onchange=gate;$("#agree").append(el("label",{class:"agree",for:"ok-"+key},i,el("span",{text:label})));return i;});
+const agreed=()=>boxes.every(b=>b.checked);
+const say=(m)=>$("#gate").prepend(el("p",{class:"amber small",text:m}));
+const sendButton=el("button",{class:"btn primary",type:"button"}); // one button that stays put, so focus stays on it
+const problemsNote=el("span",{class:"amber small"}),hint=el("span",{class:"small","aria-live":"polite"});
+sendButton.onclick=send;
+function gate(){
+  const g=$("#gate");if(!sendButton.isConnected)g.append(sendButton,problemsNote,hint);
+  sendButton.disabled=!(ready&&!sending&&agreed()&&(!VIA_RELAY||!TURNSTILE_SITE_KEY||!!token));
+  sendButton.textContent=sending?"Sending…":VIA_RELAY?"Send to the registry":"Send through GitHub";
+  problemsNote.textContent=plan.errors.join(" ");
+  hint.textContent=!ready?"Write a secret that passes the checks.":!agreed()?"Then tick the three statements.":
+    VIA_RELAY?"The MemoryKB bot opens a public issue for you, so no account is shown.":
+    "GitHub opens with your secrets filled in. Tick the three boxes there and press Create. The issue shows your GitHub account.";
+}
+function send(){
+  if(!ready||sending||!agreed())return;
+  $("#gate").querySelectorAll("p.amber").forEach(n=>n.remove());
+  const memories=plan.send;
+  if(VIA_RELAY)return relay(memories);
+  const url=FORM+"&memories="+encodeURIComponent(formJson(memories));
+  if(url.length<=7000){open(url,"_blank","noopener");
+    done("GitHub opened in a new tab with your secrets filled in. Tick the three boxes there and press Create.",url,"Open the issue form again");}
+  else{save("memories.json",listJson(memories)+"\n","application/json");open(FORM,"_blank","noopener");
+    done("Too many words for one link, so your secrets downloaded as memories.json. Drag that file into the Memory files box of the issue form, tick the three boxes and press Create.",FORM,"Open the issue form again");}
+}
+async function relay(memories){
+  sending=true;gate();
+  let r,j={};
+  try{r=await fetch(RELAY_URL,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({memories,consent:{general:true,cc0:true,public:true},...(token?{turnstile:token}:{})})});
+    j=await r.json().catch(()=>({}));}
+  catch{sending=false;again();say("The relay did not answer. Your secrets may still have been published: look at the registry's newest issues before you send them again.");return;}
+  sending=false;
+  if(r.status!==201||!Number.isInteger(j.issue)){again();
+    (j.problems||[]).slice(0,10).reverse().forEach(p=>say(p));
+    say(`${j.error?"The relay refused: "+j.error+".":"The relay answered "+r.status+"."} ${r.status<500?"Nothing was published.":"Look at the registry's newest issues before you send them again."}`);return;}
+  done(`The MemoryKB bot opened issue #${j.issue} for you. No account is shown on it.`,`${REPO}/issues/${j.issue}`,`Follow issue #${j.issue}`);
+}
+function again(){token="";if(window.turnstile)turnstile.reset();gate();}
+if(VIA_RELAY&&TURNSTILE_SITE_KEY){const s=el("script",{src:"https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit",async:""});
+  s.onload=()=>turnstile.render("#human",{sitekey:TURNSTILE_SITE_KEY,theme:"dark",callback:t=>{token=t;gate();},"expired-callback":()=>{token="";gate();}});document.head.append(s);}
+function done(message,link,label){
+  token="";if(window.turnstile)turnstile.reset(); // a Turnstile token works once
+  $("#form").style.display="none";$("#sent").classList.add("on");const n=$("#sentNote");n.textContent=message+" ";
+  n.append(el("a",{href:link,target:"_blank",rel:"noopener",text:label}));
+  const real=stars.map((s,i)=>[s,i]).filter(([s])=>!s.ghost);if(real.length){const[s,i]=real[Math.random()*real.length|0];arrivals.push({x0:W/2,y0:H+40,x1:s.bx,y1:s.by,p:0,s:i});}
+}
+$("#again").onclick=()=>{mems=[blank()];boxes.forEach(b=>b.checked=false);$("#files").textContent="";$("#sent").classList.remove("on");$("#form").style.display="";render();};
+
+// ---------- download ----------
+function save(name,data,type){const u=URL.createObjectURL(new Blob([data],{type}));const a=el("a",{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}
+const notYet=()=>{$(".formats").after(el("p",{class:"amber small",text:"The secrets are still loading. Try again in a moment."}));};
+const dl=()=>D?save("global.memory",D.bytes,"application/json"):notYet();
+$("#dlHero").onclick=dl;$("#dlMain").onclick=dl;
+const FILES={markdown:["global-memory.md","text/markdown"],jsonl:["global-memory.jsonl","application/x-ndjson"],csv:["global-memory.csv","text/csv"]};
+document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{if(!D)return notYet();const[name,type]=FILES[b.dataset.ex];save(name,exportAs(D,b.dataset.ex),type);});
+
+// ---------- stats ----------
+let statsDone=false;
+function countUp(e,to,dec=0){if(reduced){e.textContent=to.toFixed(dec);return;}const s=performance.now();const f=t=>{const p=Math.min(1,(t-s)/1600);e.textContent=(to*(1-Math.pow(1-p,3))).toFixed(dec);if(p<1)requestAnimationFrame(f);};requestAnimationFrame(f);}
+async function stats(){if(!D||statsDone)return;statsDone=true;
+  const s=measure(D);countUp($("#sM"),s.memories);countUp($("#sW"),s.words);countUp($("#sD"),s.dimensions);countUp($("#sB"),s.kilobytes,1);
+  const freq={};D.records.forEach(r=>new Set(tokenize(r.text)).forEach(w=>freq[w]=(freq[w]||0)+1)); // in how many memories
+  const w=$("#words");D.vocab.forEach(v=>w.append(el("span",{class:(freq[v]||0)>=3?"big":(freq[v]||0)>=2?"mid":"",text:v})));
+  const{ok,total}=await checksums(D);
+  $("#verify").textContent=ok===total?`${ok} of ${total} checksums match: this is the registry's file, unchanged.`:`Only ${ok} of ${total} checksums match: this file is damaged. Reload the page.`;}
+
+// ---------- boot ----------
+size();requestAnimationFrame(loop);render();go(location.hash.slice(1)||"home",false);
+loadData().then(()=>{size();check();if($("#stats").classList.contains("on"))stats();setTimeout(voice,1500);setInterval(voice,3800);})
+  .catch(()=>{$(".lede").textContent="The secrets did not load. Check your connection and reload.";$("#verify").textContent="The secrets did not load.";});
+</script>
+</body>
+</html>

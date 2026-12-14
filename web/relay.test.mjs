@@ -8,7 +8,7 @@ import { tmpdir } from "node:os"
 import { join, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import RULES from "./rules.js"
-import { validate, issueBody, handle, appJwt, problems, normalize, MAX_MEMORIES } from "./relay.js"
+import { validate, issueBody, handle, appJwt, problems, normalize, sender, MAX_MEMORIES } from "./relay.js"
 
 const here = dirname(fileURLToPath(import.meta.url))
 const script = join(here, "..", ".github", "memory.py")
@@ -37,7 +37,7 @@ test("validate takes memories and refuses anything else", () => {
 
 test("rules.js is what memory.py writes", () => {
   assert.equal(readFileSync(join(here, "rules.js"), "utf8"), execFileSync("python3", [script, "rules"], { encoding: "utf8" }),
-               "run: python3 .github/memory.py rules --out web/rules.js")
+               "from the repository root, run: python3 .github/memory.py rules --out web/rules.js")
 })
 
 test("the relay refuses exactly what the bot refuses, message for message", () => {
@@ -52,11 +52,20 @@ test("the relay refuses exactly what the bot refuses, message for message", () =
     ".", ",", "-", "/", "(617)", "+1", "x", "_", "'", ":", "?", "!", "(", ")", "Ab", "aB", "A", "AB CD"]
   const gaps = [" ", " ", " ", " ", "", "", "  ", "\t", "\u00a0", "\u001c", "\u2003", "-", ".", "/", "\u2013", "\n"]
   let seed = 20261214
-  const random = n => (seed = (seed * 1103515245 + 12345) % 2147483648) % n
-  const phrase = most => Array.from({ length: 1 + random(most) }, () => pieces[random(pieces.length)] + gaps[random(gaps.length)]).join("")
+  const random = n => {  // mulberry32: exact 32-bit steps, so every piece and gap can come up
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return Math.floor((((t ^ (t >>> 14)) >>> 0) / 4294967296) * n)
+  }
+  const used = { pieces: new Set(), gaps: new Set() }
+  const pick = (list, kind) => { const i = random(list.length); used[kind].add(i); return list[i] }
+  const phrase = most => Array.from({ length: 1 + random(most) }, () => pick(pieces, "pieces") + pick(gaps, "gaps")).join("")
   const corpus = [...good, ...Array.from({ length: 6000 }, () => ({ title: phrase(random(4) ? 4 : 12), text: phrase(random(4) ? 14 : 70) })),
                   { title: "Data", text: "Data checks: data owners, data units, data dates and data sources." },
                   { title: "Marks", text: "- \u2013 ... \u2026 ?" }, { title: "Long", text: "check ".repeat(41) }]
+  assert.equal(used.pieces.size, pieces.length, "every piece comes up in the corpus")
+  assert.equal(used.gaps.size, gaps.length, "every gap comes up in the corpus")
   const dir = mkdtempSync(join(tmpdir(), "memorykb-"))
   writeFileSync(join(dir, "corpus.json"), JSON.stringify(corpus))
   const bot = JSON.parse(execFileSync("python3", ["-c", `
@@ -114,9 +123,11 @@ function setup({ turnstile } = {}) {
   return { env, fetch, calls, publicKey }
 }
 
-const post = (body, headers = {}) => new Request("https://relay.example/submit", {
-  method: "POST", headers: { Origin: ORIGIN, "Content-Type": "application/json", ...headers },
-  body: typeof body === "string" ? body : JSON.stringify(body) })
+const post = (body, headers = {}) => {
+  const text = typeof body === "string" ? body : JSON.stringify(body)
+  return new Request("https://relay.example/submit", { method: "POST", body: text,
+    headers: { Origin: ORIGIN, "Content-Type": "application/json", "Content-Length": String(Buffer.byteLength(text)), ...headers } })
+}
 
 test("a submission becomes an issue opened by the App, with a token that can only write issues", async () => {
   const { env, fetch, calls, publicKey } = setup()
@@ -144,14 +155,33 @@ test("the relay refuses what it should, and says why", async () => {
   assert.equal(await status(post("{not json")), 400)
   assert.equal(await status(post({ memories: good })), 400)
   assert.equal(await status(post("x".repeat(70000))), 413)
+  assert.equal(await status(new Request("https://relay.example/", { method: "POST", headers: { Origin: ORIGIN }, body: "{}" })), 411, "no Content-Length")
+  assert.equal(await status(post({ memories: [{ title: "Long", text: "a ".repeat(2000) }], consent })), 422, "far too long, before any pattern runs")
   assert.equal(await status(new Request("https://relay.example/", { method: "POST", body: "{}" })), 403, "no Origin header")
   assert.equal((await handle(post({ memories: good, consent }), { ...env, ALLOWED_ORIGIN: "" }, { fetch })).status, 500)
   assert.equal(calls.length, 0, "nothing refused reaches GitHub")
   const limited = await handle(post({ memories: good, consent }), { ...env, RATE_LIMITER: { limit: async () => ({ success: false }) } }, { fetch })
   assert.equal(limited.status, 429)
+  const busy = await handle(post({ memories: good, consent }), { ...env, GLOBAL_LIMITER: { limit: async ({ key }) => ({ success: key !== "all" }) } }, { fetch })
+  assert.equal(busy.status, 429)
   const broken = await handle(post({ memories: good, consent }), { ...env, REPOSITORY: "sensein/Elsewhere" }, { fetch })
   assert.equal(broken.status, 502)
   assert.match((await broken.json()).error, /GitHub answered 404/)
+})
+
+test("a rate limit counts one IPv6 network as one sender", async () => {
+  assert.equal(sender("203.0.113.7"), "203.0.113.7")
+  assert.equal(sender("2001:db8:12:34:aaaa:bbbb:cccc:dddd"), "2001:db8:12:34::/64")
+  assert.equal(sender("2001:0DB8:0012:0034::1"), "2001:db8:12:34::/64")
+  assert.equal(sender("2001:db8::1"), "2001:db8:0:0::/64")
+  assert.equal(sender("::1"), "0:0:0:0::/64")
+  assert.equal(sender(null), "unknown")
+  const keys = []
+  const { env, fetch } = setup()
+  const limiter = { limit: async ({ key }) => (keys.push(key), { success: true }) }
+  await handle(post({ memories: good, consent }, { "CF-Connecting-IP": "2001:db8:12:34:1:2:3:4" }), { ...env, RATE_LIMITER: limiter }, { fetch })
+  await handle(post({ memories: good, consent }, { "CF-Connecting-IP": "2001:db8:12:34:9:9:9:9" }), { ...env, RATE_LIMITER: limiter }, { fetch })
+  assert.deepEqual(keys, ["2001:db8:12:34::/64", "2001:db8:12:34::/64"])
 })
 
 test("with Turnstile set up, only a person gets through", async () => {

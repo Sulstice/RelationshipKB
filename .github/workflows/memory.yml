@@ -2,9 +2,10 @@ name: memory
 
 # One workflow for the whole registry:
 #   test         every pull request, and every push except the bot's own: the rules, the self-test, two builds that must match,
-#                and the web tests: the relay's issues, and the bot's checks running in a browser
+#                and the web tests: the page's checks and downloads, the relay's issues, and memory.py under Pyodide (in Node)
 #   check-issue  an issue that offers memories is opened or edited: check them and reply
-#   add-issue    a maintainer adds the `approved` label: add exactly the memories in the bot's last reply before the label
+#   add-issue    a maintainer adds the `approved` label: add exactly the memories in the bot's last reply before the label;
+#                a closed or already added issue gets a reply saying why nothing was added
 #   build        every push to main: rebuild global.memory and the README stats
 # Issue text is never put into a shell command. The script reads the event from $GITHUB_EVENT_PATH.
 
@@ -40,7 +41,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: The relay opens issues the bot reads, and the web page gets the bot's answers in the browser
+      - name: The web page and the relay against the bot, and memory.py under Pyodide (in Node)
         working-directory: web
         run: |
           npm install --no-audit --no-fund
@@ -76,7 +77,6 @@ jobs:
   add-issue:
     if: >-
       github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'approved'
-      && github.event.issue.state == 'open' && !contains(github.event.issue.labels.*.name, 'added')
     runs-on: ubuntu-latest
     permissions:
       contents: write

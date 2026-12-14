@@ -1,11 +1,11 @@
 ---
-title: 'MemoryKB: a de-identified memory registry'
+title: 'MemoryKB: an open-source relationship knowledge base'
 tags:
   - Python
-  - memory
+  - relationships
+  - dating
   - de-identification
   - privacy
-  - language models
   - embeddings
 authors:
   - name: Suliman Sharif
@@ -21,23 +21,23 @@ bibliography: paper.bib
 
 # Summary
 
-AI assistants keep memories about their users. Some hold lessons anyone could use, such as checking units before combining measurements, next to names, dates and personal details. MemoryKB, a de-identified memory registry, pools those lessons into one global, searchable memory. Contributors open an issue and drop in JSON files of short lessons. A bot checks them against rules that refuse common identifiers, first-person stories and text aimed at an AI, and a maintainer reads every memory before approving it. The bot then rebuilds `global.memory`, one file in the open `dot-memory/0.1` format that holds the memories, an embedding layer fitted on them alone, and a checksum for each layer. One Python script checks, builds, verifies and searches it; only building and verifying need numpy.
+People learn hard lessons about relationships: how to argue fairly, when to apologize, what to say on a first date. They sit in private chats and AI assistants' memories, next to the names of the people involved. MemoryKB is an open-source relationship knowledge base that pools the lessons and leaves out the people. Contributors write short lessons on its web page, *Secrets*, or in a GitHub issue. A bot checks them against rules that refuse common identifiers, first-person stories and text aimed at an AI, and a maintainer reads every lesson before approving it. The bot then rebuilds `global.memory`, one file in the open `dot-memory/0.1` format that holds the lessons, an embedding layer fitted on them alone, and a checksum for each layer. One Python script checks, builds, verifies and searches it.
 
 # Statement of need
 
-Memory is becoming a core part of AI assistants and agents [@lewis2020retrieval; @park2023generative; @packer2023memgpt], and formats for carrying it between assistants have begun to appear [@portablememory]. They move one person's memory between that person's tools, but do not say which part may be shared, or how a reader can check that nothing else came with it. Sharing raw memories is risky: a few ordinary attributes can single out a person [@sweeney2000simple]. People reason mostly from the gist of an experience, not its verbatim details [@reyna1995fuzzy], and the gist is what is worth sharing. It serves researchers who study agent memory and privacy, and teams that want an auditable, shared base of lessons for any assistant.
+Popular advice about relationships often rests on stereotypes. *Men Are from Mars, Women Are from Venus* [@gray1992mars] made famous the idea that the sexes love and argue as if from different planets, yet a reanalysis of sex differences across many psychological attributes found that men and women mostly do not form distinct groups [@carothers2013earth]. Studies of dating apps have asked why people use Tinder [@sumter2017tinder], how Bumble's software encodes gender [@bivens2018bumble], and, with a Hinge co-author, what predicts a match in hundreds of millions of candidate pairs [@levy2019polar]. Their data stay private. Sharing raw stories is risky: they involve partners who never agreed, and a few ordinary attributes can single out a person [@sweeney2000simple]. The gist is what is worth sharing [@reyna1995fuzzy]. MemoryKB serves researchers of relationships and privacy, and anyone wanting an open base of relationship lessons.
 
 # State of the field
 
-Agent memory systems keep a private store for one agent or user: an index of passages [@lewis2020retrieval], a stream of observations and reflections [@park2023generative], or tiers paged in and out of context [@packer2023memgpt], as in its successor Letta [@letta] and in Mem0 [@chhikara2025mem0]. De-identification rules such as HIPAA Safe Harbor list identifier types to remove [@cfr164514], and tools such as Presidio [@presidio] mask them, but none does so reliably in free text [@lison2021anonymisation]. Neither line of work offers a public, pooled memory in which every number can be recomputed from text anyone can read. We built a registry rather than extend an agent memory system because those systems store learned embeddings, which can leak the text they encode [@morris2023text] and cannot be recomputed from shared text alone.
+Advice books, forums and dating apps hold relationship knowledge, but none offers a public, pooled base in which every entry was checked for identifying details and every number can be recomputed from text anyone can read. De-identification rules such as HIPAA Safe Harbor list identifier types to remove [@cfr164514], and tools such as Presidio [@presidio] mask them, but none does so reliably in free text [@lison2021anonymisation]. Memory systems for AI assistants keep a private store for one user [@lewis2020retrieval; @packer2023memgpt; @chhikara2025mem0], and the learned embeddings they store can leak the text they encode [@morris2023text].
 
 # Software design
 
-When an issue is opened or edited, a workflow checks the dropped files with the default branch's script, which an issue cannot change, and replies with the result and a digest of the memories. When a maintainer adds the `approved` label, the workflow adds exactly the memories with that digest to `memories/` and rebuilds `global.memory`.
+A workflow checks each issue's lessons with the default branch's script, which an issue cannot change, and replies with the result and a digest. When a maintainer adds the `approved` label, it stores exactly the memories with that digest in `memories/` and rebuilds `global.memory`.
 
 The embedding layer is latent semantic analysis [@deerwester1990indexing], fitted on the memories' text alone. For $n$ memories, keep at most the 4096 words found in the most memories, let $c_{ij}$ count word $j$ in memory $i$, and let $d_j$ count the memories that contain word $j$. Then
 $$x_{ij} = c_{ij}\left(1 + \ln\frac{1+n}{1+d_j}\right), \qquad X = U\Sigma V^\top, \qquad z_i = \frac{B x_i}{\lVert B x_i \rVert},$$
-where the rows of $B$ are the first $k \le \min(128, \operatorname{rank} X)$ right singular vectors, with no tie among singular values split at $k$, each signed so that its entry of largest magnitude is positive. A cue is embedded the same way, and memories are ranked by cosine similarity. A neural embedding would match meaning better, but its numbers would depend on training data outside the registry. Canonical JSON, float32 values and fixed signs make the build a fixed program; continuous integration builds twice and compares bytes. On another machine, `verify` accepts differences of at most one millionth, and rotations among tied directions. Search sums with exact rounding, so a cue returns the same memories in the same order on any machine.
+where the rows of $B$ are the first $k \le \min(128, \operatorname{rank} X)$ right singular vectors, with no tie among singular values split at $k$, each signed so that its entry of largest magnitude is positive. A cue is embedded the same way, and memories are ranked by cosine similarity. Canonical JSON, float32 values and fixed signs make the build a fixed program; continuous integration builds twice and compares bytes. On another machine, `verify` accepts differences of at most one millionth, and rotations among tied directions.
 
 The design gives one guarantee with a very simple proof. Let $P$ be a contributor's private memory, $S$ the memories they upload, $O$ everyone else's uploads, and $G = \mathrm{build}(S, O)$.
 
@@ -45,11 +45,11 @@ The design gives one guarantee with a very simple proof. Let $P$ be a contributo
 
 *Proof.* $\mathrm{build}$ is a fixed program whose only input is the uploads, so $G(P) = \mathrm{build}(S(P), O) = \mathrm{build}(S(P'), O) = G(P')$. $\blacksquare$
 
-So, given $O$, $P \to S \to G$ is a Markov chain, and $I(P;G \mid O) \le I(P;S \mid O)$ by the data-processing inequality [@cover2006elements]: the file, embedding layer included, reveals nothing about a private memory beyond the uploads. The proof does not make $S$ safe: that is the job of the check and the reviewer, and many safe memories from one person can still single them out together [@sweeney2002k]. Nor does it cover $O$: a teammate who uploads lessons from shared work can reveal something about $P$ that never passed through $S$.
+So, given $O$, $P \to S \to G$ is a Markov chain, and $I(P;G \mid O) \le I(P;S \mid O)$ by the data-processing inequality [@cover2006elements]: the file, embedding layer included, reveals nothing about a private memory beyond the uploads. The proof does not make $S$ safe: that is the job of the check and the reviewer, and many safe memories from one person can still single them out together [@sweeney2002k]. Nor does it cover $O$: a partner who uploads lessons about the same relationship can reveal something about $P$ that never passed through $S$.
 
 # Research impact statement
 
-The registry is new, so its impact is near-term: it gives research on agent memory and privacy a reproducible public baseline, one file that a short script rebuilds byte for byte on the same numerical libraries, with the claims above covered by a self-test. A first trial shaped the design: an earlier version's AI drafting step turned 378 records that one author exported from two assistants into 308 candidate lessons, and 191 survived near-copy merging and the automatic checks, yet its final review still rated their combined re-identification risk high. So the registry keeps a person in the loop and asks for a few general lessons, not a whole history.
+The registry gives research on relationships and privacy a reproducible public baseline: one file that a short script rebuilds byte for byte on the same numerical libraries, with a self-test for the claims above. A first trial, on an earlier version built for AI assistants' memories, shaped the design: its AI drafting step turned 378 records that one author exported from two assistants into 308 candidate lessons, and 191 survived near-copy merging and the automatic checks, yet its final review still rated their combined re-identification risk high. So the registry keeps a person in the loop and asks for a few general lessons, not a whole history.
 
 # AI usage disclosure
 
