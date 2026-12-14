@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RelationshipKB flyer</title>
+<style>
+@page { size: 8.5in 11in; margin: 0; }
+:root { --navy:#23264a; --pink:#d63a6a; --violet:#6d5bd0; --teal:#1a8f82; --gold:#b8862c; --soft:#555a7a; --line:#e4e2ef; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { width: 8.5in; height: 11in; font-family: "Inter", sans-serif; color: var(--navy); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { position: relative; width: 8.5in; height: 11in; padding: 0.55in 0.6in 0.5in; overflow: hidden; }
+/* soft brand wash, kept light so it prints well */
+.wash { position: absolute; inset: 0; z-index: -1;
+  background:
+    radial-gradient(circle at 92% 6%, rgba(214,58,106,.13) 0, rgba(214,58,106,0) 2.6in),
+    radial-gradient(circle at 4% 52%, rgba(109,91,208,.10) 0, rgba(109,91,208,0) 3in),
+    radial-gradient(circle at 96% 96%, rgba(26,143,130,.11) 0, rgba(26,143,130,0) 2.8in); }
+.top { display: flex; align-items: center; justify-content: space-between; }
+.mark { display: flex; align-items: center; gap: 12px; }
+.mark svg { width: 46px; height: 46px; }
+.word { font-weight: 800; font-size: 30px; letter-spacing: -0.02em; line-height: 1; }
+.word span { color: var(--pink); }
+.tag { font-size: 10.5px; letter-spacing: .28em; text-transform: uppercase; color: var(--soft); font-weight: 600; }
+.kicker { margin: 0.32in 0 0; font-size: 13px; letter-spacing: .3em; text-transform: uppercase; color: var(--pink); font-weight: 700; }
+h1 { font-family: "Caladea", Georgia, serif; font-weight: 700; font-size: 60px; line-height: 1.02; letter-spacing: -0.02em; margin: 10px 0 0; }
+h1 em { font-style: italic; color: var(--violet); }
+.lede { font-size: 18.5px; line-height: 1.5; color: var(--soft); margin: 18px 0 0; max-width: 6.4in; }
+.lede b { color: var(--navy); }
+.lessons { margin-top: 0.28in; display: grid; gap: 12px; }
+.lesson { border: 1.5px solid var(--line); border-left: 6px solid var(--violet); border-radius: 14px; padding: 13px 18px; background: rgba(255,255,255,.85); }
+.lesson:nth-child(2) { border-left-color: var(--teal); }
+.lesson:nth-child(3) { border-left-color: var(--pink); }
+.lesson b { display: block; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--soft); margin-bottom: 3px; }
+.lesson q { font-family: "Caladea", Georgia, serif; font-size: 19px; line-height: 1.35; quotes: "\201C" "\201D"; }
+.bottom { position: absolute; left: 0.6in; right: 0.6in; bottom: 0.5in; }
+.cta { display: flex; gap: 0.38in; align-items: stretch; }
+.qr { flex: none; width: 2.4in; border: 2px solid var(--navy); border-radius: 18px; padding: 16px 16px 12px; background: #fff; text-align: center; }
+.qr svg { width: 100%; height: auto; display: block; }
+.qr p { margin: 10px 0 0; font-weight: 800; font-size: 16px; }
+.qr small { display: block; font-size: 11.5px; color: var(--soft); margin-top: 2px; font-weight: 600; }
+.steps { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.steps h2 { margin: 0; font-size: 24px; letter-spacing: -0.01em; font-weight: 800; }
+.steps ol { list-style: none; margin: 10px 0 0; padding: 0; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; margin-bottom: 12px; font-size: 15.5px; line-height: 1.42; }
+.steps li::before { content: counter(s); width: 34px; height: 34px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.steps li:nth-child(2)::before { background: var(--violet); }
+.steps li:nth-child(3)::before { background: var(--pink); }
+.steps li b { color: var(--navy); }
+.steps li span { color: var(--soft); }
+.foot { margin-top: 0.3in; padding-top: 12px; border-top: 1.5px solid var(--line); display: flex; justify-content: space-between; gap: 20px; font-size: 11px; line-height: 1.45; color: var(--soft); }
+.foot b { color: var(--navy); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="wash"></div>
+
+  <div class="top">
+    <div class="mark">
+      <!-- a heart joined to the people it learned from -->
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <g stroke="#c9c6dd" stroke-width="2"><line x1="24" y1="24" x2="24" y2="5"/><line x1="24" y1="24" x2="40.5" y2="14.5"/><line x1="24" y1="24" x2="40.5" y2="33.5"/><line x1="24" y1="24" x2="24" y2="43"/><line x1="24" y1="24" x2="7.5" y2="33.5"/><line x1="24" y1="24" x2="7.5" y2="14.5"/></g>
+        <g stroke-width="2.4" fill="#fff"><circle cx="24" cy="5" r="3.6" stroke="#6d5bd0"/><circle cx="40.5" cy="14.5" r="3.6" stroke="#d63a6a"/><circle cx="40.5" cy="33.5" r="3.6" stroke="#6d5bd0"/><circle cx="24" cy="43" r="3.6" stroke="#d63a6a"/><circle cx="7.5" cy="33.5" r="3.6" stroke="#6d5bd0"/><circle cx="7.5" cy="14.5" r="3.6" stroke="#d63a6a"/></g>
+        <path d="M24 32.5c-.6 0-9.5-5.6-9.5-11.4 0-3 2.3-5.3 5.1-5.3 1.9 0 3.5 1 4.4 2.5.9-1.5 2.5-2.5 4.4-2.5 2.8 0 5.1 2.3 5.1 5.3 0 5.8-8.9 11.4-9.5 11.4z" fill="#d63a6a"/>
+      </svg>
+      <div class="word">Relationship<span>KB</span></div>
+    </div>
+    <div class="tag">Open source · Free to use</div>
+  </div>
+
+  <p class="kicker">Share what you learned</p>
+  <h1>What has dating<br>taught <em>you?</em></h1>
+  <p class="lede">Share one lesson, in 40 words or fewer. <b>No names, no stories, just what you learned.</b> It joins an open knowledge base about dating that anyone, and any AI assistant, can learn from.</p>
+
+  <div class="lessons">
+    <div class="lesson"><b>First dates</b><q>Pick a short first date in a public place, so either person can leave easily.</q></div>
+    <div class="lesson"><b>Texting</b><q>Match the other person’s pace of replies before deciding they have lost interest.</q></div>
+    <div class="lesson"><b>Saying no</b><q>A clear and kind no is better than slowly fading away.</q></div>
+  </div>
+
+  <div class="bottom">
+    <div class="cta">
+      <div class="qr">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 330" shape-rendering="crispEdges" class="segno"><path transform="scale(10)" class="qrline" stroke="#23264a" d="M0 0.5h7m2 0h1m1 0h1m1 0h2m1 0h1m1 0h2m3 0h1m2 0h7m-33 1h1m5 0h1m1 0h1m2 0h2m4 0h1m2 0h5m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h3m2 0h1m4 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h2m1 0h2m1 0h1m2 0h1m5 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h3m1 0h1m1 0h1m3 0h2m4 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h2m1 0h1m1 0h2m1 0h3m2 0h1m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h1m2 0h3m3 0h1m-22 1h3m1 0h2m2 0h1m6 0h1m1 0h4m8 0h2m-32 1h2m2 0h1m2 0h2m2 0h1m1 0h1m2 0h2m1 0h3m1 0h1m2 0h2m1 0h2m1 0h1m-33 1h3m3 0h1m1 0h1m2 0h1m2 0h1m3 0h1m2 0h1m1 0h2m1 0h4m1 0h2m-25 1h1m1 0h2m1 0h1m1 0h3m1 0h2m2 0h1m2 0h2m1 0h1m1 0h1m-31 1h3m2 0h4m1 0h1m2 0h1m1 0h1m5 0h1m1 0h2m2 0h2m1 0h2m-32 1h1m1 0h1m3 0h1m3 0h1m1 0h1m5 0h1m1 0h4m2 0h1m1 0h1m1 0h1m-32 1h1m1 0h3m1 0h4m5 0h3m1 0h3m2 0h1m1 0h1m2 0h1m-30 1h4m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m1 0h2m2 0h1m1 0h4m1 0h3m-28 1h1m2 0h4m1 0h2m5 0h1m2 0h1m2 0h3m1 0h1m1 0h1m-31 1h1m1 0h4m1 0h1m3 0h3m3 0h2m1 0h1m1 0h3m1 0h1m1 0h2m1 0h2m-30 1h1m2 0h1m1 0h1m1 0h2m1 0h3m1 0h2m1 0h3m1 0h1m1 0h3m1 0h2m-29 1h1m4 0h2m6 0h2m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h2m-33 1h2m3 0h5m1 0h2m2 0h2m1 0h1m2 0h1m1 0h1m5 0h2m-31 1h6m3 0h3m1 0h1m1 0h6m1 0h1m3 0h1m2 0h2m1 0h1m-31 1h1m1 0h5m1 0h2m1 0h5m3 0h3m2 0h4m1 0h2m-32 1h3m1 0h1m2 0h1m2 0h1m1 0h1m3 0h1m2 0h1m1 0h1m3 0h2m1 0h1m1 0h1m-32 1h1m2 0h2m1 0h1m1 0h1m1 0h2m1 0h2m1 0h4m2 0h1m1 0h5m2 0h2m-25 1h3m2 0h1m1 0h1m3 0h1m3 0h2m3 0h2m-30 1h7m2 0h2m1 0h2m1 0h1m1 0h1m1 0h1m2 0h3m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h1m5 0h3m1 0h2m1 0h1m1 0h2m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h4m5 0h1m1 0h9m1 0h1m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h1m2 0h1m1 0h2m3 0h1m2 0h3m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h3m3 0h2m3 0h3m1 0h2m1 0h2m-31 1h1m5 0h1m1 0h5m1 0h2m1 0h1m4 0h1m1 0h1m2 0h2m3 0h1m-33 1h7m5 0h1m4 0h1m2 0h2m1 0h1m4 0h1m1 0h1"/></svg>
+        <p>Scan to share a lesson</p>
+        <small>sensein.group/RelationshipKB</small>
+      </div>
+      <div class="steps">
+        <h2>How it works</h2>
+        <ol>
+          <li><div><b>Write one lesson.</b> <span>Advice anyone could follow, without “I” or “we” and without anything that points to a person.</span></div></li>
+          <li><div><b>It gets checked.</b> <span>A bot looks for names, dates and contact details, and a person reads every word.</span></div></li>
+          <li><div><b>Everyone learns.</b> <span>Your lesson joins RelationshipKB. Download every lesson for your AI on the same page.</span></div></li>
+        </ol>
+      </div>
+    </div>
+    <div class="foot">
+      <div>Code: <b>github.com/sensein/RelationshipKB</b><br>Lessons are in the public domain under CC0.</div>
+      <div style="text-align:right">Sharing uses a GitHub account.<br>Everything you share is public.</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
