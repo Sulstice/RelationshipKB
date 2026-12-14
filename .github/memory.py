@@ -233,9 +233,10 @@ def vocabulary(texts: list[str]) -> tuple[list[str], Counter]:
 
 
 def label(memory: dict) -> str:
-    """How a message names another memory: by its id and title, which global.memory keeps too, so the web page,
-    which has no memories/ folder, names it the same way the bot does."""
-    return f'memory {fingerprint(memory["text"])} ("{memory["title"]}")'
+    """How a message names another memory: by its id alone, which global.memory keeps too, so the web page, which has
+    no memories/ folder, names it the same way the bot does. No title, so a public reply on one issue never copies
+    the words of a memory from another, which a takedown would then miss."""
+    return f'memory {fingerprint(memory["text"])}'
 
 
 def apart(texts: dict[str, tuple[str, str, str]], blame: list[str]) -> list[str]:
@@ -361,7 +362,7 @@ def review(root: Path, offered: list[tuple[str, dict]], author: str | None = Non
 
 def preview(g: dict, data: str | bytes) -> dict:
     """The bot's answer to a memory file, for a web page that has global.memory, loaded as ``g``, but not memories/.
-    The page runs this script in the browser, so nothing leaves it before the person sends the memories. The
+    A page can run this script in the browser with Pyodide (web/page.py), so nothing leaves it before the person sends the memories. The
     memories in global.memory stand in for memories/, MAX_PER_FILE to a file, and messages name other memories by id
     and title, so the answer is the bot's. One case differs: the bot also refuses memories whose file name is taken,
     which happens only when someone offers again the exact memories of a file whose memories were all taken down."""
@@ -787,7 +788,7 @@ def selftest() -> None:
             assert [page[k] for k in ("memories", "errors", "warnings", "repeats")] == [bot[k] for k in ("memories", "errors", "warnings", "repeats")]
             assert page["ok"] == (not bot["errors"]), page
         assert preview(g, json.dumps(good[3:6]))["ok"] and not preview(g, json.dumps(good[:1]))["ok"]
-        assert f'almost the same words as memory {fingerprint(good[0]["text"])} ("Smallest test")' in preview(g, json.dumps([near]))["warnings"][0]
+        assert f'almost the same words as memory {fingerprint(good[0]["text"])} (similarity' in preview(g, json.dumps([near]))["warnings"][0]
         assert "JSON list" in preview(g, "[]")["errors"][0] and "not valid" in preview(g, "[\ud83d]")["errors"][0]
 
         # verify accepts rounding and refuses tampering; a reader refuses malformed files
@@ -916,7 +917,7 @@ def selftest() -> None:
         (a / FOLDER / "cold.json").write_text(json.dumps([{"title": "Cold starts", "text": "Benchmark cold starts."}]))
         assert not check(a)[0], f"up to {MAX_RANK} memories, a memory may share no word with the others"
         (a / OUTPUT).write_bytes(build_bytes(a))
-        cold = f'memory {fingerprint("Benchmark cold starts.")} ("Cold starts")'
+        cold = f'memory {fingerprint("Benchmark cold starts.")}'
         page, bot = preview(load(a / OUTPUT), steps(100)), review(a, [(f"memory {j}", m) for j, m in enumerate(json.loads(steps(100)), 1)])
         assert page["errors"] == bot["errors"] and f"with these memories, {cold} shares no word" in page["errors"][0], (page, bot)
         (a / FOLDER / "last.json").write_text(steps(100))

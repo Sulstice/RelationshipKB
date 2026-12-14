@@ -76,20 +76,57 @@ export function exportAs(g, format = "markdown") {
     + records.map(r => `- **${r.title}**: ${r.text} \`${r.id}\`\n`).join("")
 }
 
-// What the bot does with memories offered in an issue, before it reads them closely: it leaves out any memory
-// already in the global memory, or offered twice, and refuses an offer with nothing new or too many memories.
-// Each memory's own problems come from problems() in checks.js.
+const MAX_RANK = 128, MAX_TERMS = 4096  // as in memory.py
+
+// memory.py's apart(): past MAX_RANK memories, or MAX_TERMS words, every memory must be linked to the others by a
+// chain of shared words, or the embedding layer may lose it. Returns the bot's messages for the memories outside
+// the largest linked group; between groups of one size, the largest is the one with the smallest id.
+function apart(entries) {
+  const frequency = new Map()
+  for (const e of entries) for (const w of new Set(tokenize(e.text))) frequency.set(w, (frequency.get(w) || 0) + 1)
+  if (entries.length <= MAX_RANK && frequency.size <= MAX_TERMS) return []
+  const vocab = new Set([...frequency.keys()].sort((a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : 1)).slice(0, MAX_TERMS))
+  const parent = new Map()
+  const find = x => {
+    if (!parent.has(x)) parent.set(x, x)
+    while (parent.get(x) !== x) {
+      parent.set(x, parent.get(parent.get(x)))
+      x = parent.get(x)
+    }
+    return x
+  }
+  entries.forEach((e, i) => {
+    find(i)
+    for (const w of new Set(tokenize(e.text))) if (vocab.has(w)) parent.set(find(i), find(" " + w))
+  })
+  const size = new Map(), smallest = new Map()
+  entries.forEach((e, i) => {
+    const root = find(i)
+    size.set(root, (size.get(root) || 0) + 1)
+    if (!smallest.has(root) || e.id < smallest.get(root)) smallest.set(root, e.id)
+  })
+  const main = [...size.keys()].sort((a, b) => size.get(b) - size.get(a) || (smallest.get(a) < smallest.get(b) ? -1 : 1))[0]
+  return entries.flatMap((e, i) => find(i) === main ? [] : e.source
+    ? [`${e.source}: text shares no word with the rest of the memories, even through other memories, so the embedding layer may lose it; use more common words`]
+    : [`all the memories together: with these memories, memory ${e.id} shares no word with the rest of the memories, so global.memory cannot be built; a maintainer must reword it first`])
+}
+
+// What the bot does with memories offered in an issue, besides each memory's own problems, which come from
+// problems() in checks.js: it leaves out any memory already in the global memory, or offered twice, refuses an
+// offer with nothing new or too many memories, and, past MAX_RANK memories, one that leaves a memory unlinked.
 export async function offer(g, memories) {
-  const known = new Set(g.records.map(r => r.id)), seen = new Set(), repeated = new Set(), send = [], errors = []
-  for (const m of memories) {
+  const known = new Set(g.records.map(r => r.id)), seen = new Set(), repeated = new Set(), send = [], mine = [], errors = []
+  for (const [i, m] of memories.entries()) {
     const id = await fingerprint(m.text)
     if (known.has(id)) repeated.add(id)
     else if (!seen.has(id)) {
       seen.add(id)
       send.push(m)
+      mine.push({ id, text: m.text, source: `memory ${i + 1}` })
     }
   }
   if (memories.length && !send.length) errors.push("all of these memories are already in the global memory")
   if (send.length > MAX_MEMORIES) errors.push(`${send.length} memories; at most ${MAX_MEMORIES} at a time`)
+  else if (send.length) errors.push(...apart([...g.records.map(r => ({ id: r.id, text: r.text })), ...mine]))
   return { send, errors, repeats: repeated.size }
 }

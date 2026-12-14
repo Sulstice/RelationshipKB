@@ -111,5 +111,14 @@ export const FORM_CONSENTS = {
   public: "I understand that this issue, its edits and every memory in it are public, and that it shows my GitHub account.",
 }
 
-// Memories as the issue form's "Memory files" box takes them: a JSON list, one memory to a line. The bot reads it.
-export const formJson = memories => "[\n" + memories.map(m => "  " + JSON.stringify({ title: m.title, text: m.text })).join(",\n") + "\n]"
+// Memories as a JSON list, one memory to a line, as in a memory file.
+export const listJson = memories => "[\n" + memories.map(m => "  " + JSON.stringify({ title: m.title, text: m.text })).join(",\n") + "\n]"
+
+// The same list for the issue form's "Memory files" box, in a code block. The bot reads a code block as it is; JSON
+// pasted without one has links stripped first, which would change a text such as "f[x]()". The fence is longer
+// than any run of backticks in the memories, as the bot's own replies do it.
+export function formJson(memories) {
+  const list = listJson(memories)
+  const fence = "`".repeat(Math.max(3, 1 + Math.max(0, ...(list.match(/`+/g) || []).map(run => run.length))))
+  return `${fence}json\n${list}\n${fence}`
+}

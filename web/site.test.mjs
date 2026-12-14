@@ -102,13 +102,42 @@ test("the issue form the page opens is one the bot takes", () => {
   for (const label of Object.values(FORM_CONSENTS)) assert.ok(template.includes(`- label: ${label}`), label)
   assert.equal(FORM_CONSENTS.cc0, CONSENTS.cc0)
   const memories = [{ title: "Units first", text: "Compare the units of two measurements before you combine them in a report." },
-                    { title: "Quotes", text: "Quote a “definition” exactly – \"word for word\" … then check it." }]
+                    { title: "Quotes", text: "Quote a \u201cdefinition\u201d exactly \u2013 \"word for word\" \u2026 then check it." },
+                    { title: "Hooks", text: "Call the reset hook as f[x]() before each run, then check the log." },
+                    { title: "Use [brackets", text: "Close them ]() and `ticks` before the next step in the build." }]
   // How GitHub writes an issue from the form: each field under its label, the ticked boxes as - [X]
   const body = ["### Memory files", "", formJson(memories), "", "### Before you submit", "",
                 ...Object.values(FORM_CONSENTS).map(label => `- [X] ${label}`)].join("\n")
   const dir = mkdtempSync(join(tmpdir(), "memorykb-form-"))
   writeFileSync(join(dir, "event.json"), JSON.stringify({ issue: { number: 7, state: "open", body, labels: [], user: { login: "someone", type: "User" } } }))
   const reply = memory(repo, "intake", join(dir, "event.json"))
-  assert.match(reply, /\*\*2 memories pass the automatic checks\.\*\*/)
+  assert.match(reply, /\*\*4 memories pass the automatic checks\.\*\*/)
   assert.ok(reply.includes(JSON.stringify(memories, null, 2)), reply)
+})
+
+test("past 128 memories, the page refuses an unlinked memory as the bot does", async t => {
+  try {
+    python(["-c", "import numpy"])
+  } catch {
+    return t.skip("numpy is missing")
+  }
+  const root = mkdtempSync(join(tmpdir(), "memorykb-apart-"))
+  mkdirSync(join(root, "memories"))
+  const steps = start => Array.from({ length: 50 }, (_, i) => ({ title: "Step", text: `Check step ${start + i} before the release.` }))
+  writeFileSync(join(root, "memories", "a.json"), JSON.stringify(steps(0)))
+  writeFileSync(join(root, "memories", "b.json"), JSON.stringify(steps(50)))
+  writeFileSync(join(root, "memories", "c.json"), JSON.stringify([{ title: "Cold starts", text: "Benchmark cold starts." }]))
+  memory(root, "build")
+  const g = registry(root)
+  const offers = [steps(100), [{ title: "Warm", text: "Benchmark warm caches." }], [{ title: "Step", text: "Check step 900 before the release." }]]
+  for (const memories of offers) {
+    const bot = JSON.parse(python(["-I", "-c", `
+import json, sys
+sys.path.insert(0, sys.argv[1])
+import memory
+print(json.dumps(memory.preview(memory.load(memory.Path(sys.argv[2])), sys.stdin.read())))`, dirname(script), join(root, "global.memory")], JSON.stringify(memories)))
+    const mine = await offer(g, memories)
+    assert.deepEqual(mine.errors, bot.errors)
+  }
+  assert.match((await offer(g, steps(100))).errors[0], /^all the memories together: with these memories, memory [0-9a-f]{12} shares no word/)
 })

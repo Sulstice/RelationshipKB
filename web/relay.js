@@ -97,6 +97,8 @@ async function human(token, env, fetcher) {
 // because one person usually holds a whole /64.
 export function sender(address) {
   if (!address) return "unknown"
+  const mapped = address.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i)  // an IPv4 address written as IPv6
+  if (mapped) return mapped[1]
   if (!address.includes(":")) return address
   const [head, tail = ""] = address.toLowerCase().split("::")
   const left = head ? head.split(":") : [], right = tail ? tail.split(":") : []
@@ -121,10 +123,6 @@ export async function handle(request, env = {}, { fetch: fetcher = globalThis.fe
       const { success } = await env.RATE_LIMITER.limit({ key: sender(request.headers.get("CF-Connecting-IP")) })
       if (!success) throw new Problem(429, "too many submissions from here; try again in a while")
     }
-    if (env.GLOBAL_LIMITER) {
-      const { success } = await env.GLOBAL_LIMITER.limit({ key: "all" })
-      if (!success) throw new Problem(429, "the relay is busy; try again in a while")
-    }
     const text = await request.text()
     if (encoder.encode(text).length > MAX_BYTES) throw new Problem(413, `larger than ${MAX_BYTES} bytes`)
     let payload
@@ -135,6 +133,10 @@ export async function handle(request, env = {}, { fetch: fetcher = globalThis.fe
     }
     const memories = validate(payload)
     if (!(await human(payload.turnstile, env, fetcher))) throw new Problem(403, "the check that you are a person failed; do it again, then send")
+    if (env.GLOBAL_LIMITER) {  // last, so only a request that would reach GitHub uses up everyone's shared budget
+      const { success } = await env.GLOBAL_LIMITER.limit({ key: "all" })
+      if (!success) throw new Problem(429, "the relay is busy; try again in a while")
+    }
     return answer(201, await openIssue(memories, env, fetcher, now()))
   } catch (e) {
     if (!(e instanceof Problem)) return answer(500, { error: "the relay failed; try again later" })

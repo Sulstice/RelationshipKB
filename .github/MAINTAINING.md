@@ -7,7 +7,7 @@ The details behind the [README](../README.md): how to approve and take down memo
 - Reload the issue, then read the bot's latest reply. The `approved` label adds exactly the memories in the last reply that was on the issue when you added the label. The bot tracks them by their digest. If the issue changed since, the bot checks again and asks you to approve again. A closed issue, or one labeled `added`, adds nothing.
 - Ask of every memory: could someone who knows the author recognize them? Prefer a few general memories per person.
 - Only people with write access can approve. The bot pushes to `main`, so if `main` is protected, let GitHub Actions push.
-- An issue from the web page was opened by the bot, so no one can edit it. If its check fails, close it: the person fixes the memories on the page and sends them again. Close spam the same way.
+- An issue from the relay was opened by the bot, so no one can edit it. If its check fails, close it: the person fixes the memories on the page and sends them again. Close spam the same way.
 - To run the web page and its relay, follow [`web/README.md`](../web/README.md).
 - To work by hand, run `check`, `build` and `verify`. `build` and `verify` need numpy: `pip install numpy`.
 
