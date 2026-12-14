@@ -1,9 +1,10 @@
 name: memory
 
 # One workflow for the whole registry:
-#   test         every push and pull request: the rules, the self-test, and two builds that must match
+#   test         every pull request, and every push except the bot's own: the rules, the self-test, two builds that must match,
+#                and the web tests: the relay's issues, and the bot's checks running in a browser
 #   check-issue  an issue that offers memories is opened or edited: check them and reply
-#   add-issue    a maintainer adds the `approved` label: add exactly the memories in the bot's latest reply
+#   add-issue    a maintainer adds the `approved` label: add exactly the memories in the bot's last reply before the label
 #   build        every push to main: rebuild global.memory and the README stats
 # Issue text is never put into a shell command. The script reads the event from $GITHUB_EVENT_PATH.
 
@@ -36,6 +37,14 @@ jobs:
           python3 .github/memory.py build --out "$RUNNER_TEMP/a.memory"
           python3 .github/memory.py build --out "$RUNNER_TEMP/b.memory"
           cmp "$RUNNER_TEMP/a.memory" "$RUNNER_TEMP/b.memory"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: The relay opens issues the bot reads, and the web page gets the bot's answers in the browser
+        working-directory: web
+        run: |
+          npm install --no-audit --no-fund
+          npm test
 
   check-issue:
     if: >-
@@ -65,7 +74,9 @@ jobs:
         run: gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" -F body=@"$RUNNER_TEMP/reply.md" > /dev/null
 
   add-issue:
-    if: github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'approved'
+    if: >-
+      github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'approved'
+      && github.event.issue.state == 'open' && !contains(github.event.issue.labels.*.name, 'added')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -74,8 +85,6 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       NUMBER: ${{ github.event.issue.number }}
       SENDER: ${{ github.event.sender.login }}
-      LOGIN: ${{ github.event.issue.user.login }}
-      USER_ID: ${{ github.event.issue.user.id }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -84,7 +93,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install numpy
-      - name: Add the memories in the bot's latest reply
+      - name: Add the memories the maintainer approved
         id: add
         run: |
           reply="$RUNNER_TEMP/reply.md"
@@ -94,10 +103,23 @@ jobs:
             echo "result=refused" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # The bot's latest reply names the memories the maintainer read, by their digest.
-          digest=$(gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments?per_page=100" --paginate \
-            --jq '.[] | select(.user.login == "github-actions[bot]") | .body' \
-            | grep -o 'memory-digest: [0-9a-f]\{64\}' | tail -n 1 | cut -d ' ' -f 2)
+          # Look at the issue as it is now: a closed issue, or one whose memories were added, adds nothing,
+          # so a memory that was taken down cannot come back through its old issue.
+          live=$(gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER" \
+            --jq '.state == "open" and any(.labels[]; .name == "approved") and all(.labels[]; .name != "added")')
+          if [ "$live" != true ]; then
+            echo "**Not added.** This issue is closed, its memories were added already, or the \`approved\` label was taken off." > "$reply"
+            echo "result=refused" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # The label approves the bot's last reply from before the label was added, named by its digest.
+          # A reply posted after the label, because the issue was edited, was not read, so it does not count.
+          labeled=$(gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/events?per_page=100" --paginate \
+            --jq '.[] | select(.event == "labeled" and .label.name == "approved") | .created_at')
+          export LABELED_AT=$(printf '%s\n' "$labeled" | sort | tail -n 1)
+          replies=$(gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments?per_page=100" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and .created_at < env.LABELED_AT) | .body')
+          digest=$(printf '%s\n' "$replies" | grep -o 'memory-digest: [0-9a-f]\{64\}' | tail -n 1 | cut -d ' ' -f 2)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for attempt in 1 2 3 4 5; do
@@ -110,7 +132,7 @@ jobs:
               exit 0
             fi
             git add memories
-            git commit -q -m "Add memories from issue #$NUMBER" --author "$LOGIN <$USER_ID+$LOGIN@users.noreply.github.com>"
+            git commit -q -m "Add memories from issue #$NUMBER"  # by the bot, so no commit names a contributor
             python3 .github/memory.py build
             python3 .github/memory.py stats --readme README.md || echo "::warning::Could not update the stats in README.md"
             git add global.memory README.md
@@ -131,7 +153,8 @@ jobs:
           if [ "$RESULT" != added ] && [ "$RESULT" != refused ]; then
             echo "**Not added.** Something went wrong while adding these memories. A maintainer can read why in the Actions log, then add the \`approved\` label again." > "$reply"
           fi
-          gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" -F body=@"$reply" > /dev/null
+          gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" -F body=@"$reply" > /dev/null \
+            || echo "::warning::Could not post the reply"
           if [ "$RESULT" = added ]; then
             gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/labels" -f "labels[]=added" > /dev/null
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$NUMBER" -f state=closed -f state_reason=completed > /dev/null
