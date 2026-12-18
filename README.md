@@ -1,10 +1,11 @@
 <h1 align="center"><img width="560" alt="RelationshipKB" src="https://github.com/user-attachments/assets/6f448cdb-38c3-4323-83a5-38aeee82fd19"></h1>
 
-<p align="center"><b>Dating advice from real people, with every person removed.</b></p>
+<p align="center"><b>What people learn from relationships, with every person removed.</b></p>
 
 <p align="center">
+<a href="https://sensein.group/RelationshipKB/#download">Ask what to say</a> ·
+<a href="https://sensein.group/RelationshipKB/#memories">Every lesson</a> ·
 <a href="https://sensein.group/RelationshipKB/#upload">Share a lesson</a> ·
-<a href="https://sensein.group/RelationshipKB/#download">Use it with your AI</a> ·
 <a href="https://sensein.group/RelationshipKB/#campuses">Campus challenge</a> ·
 <a href="#algorithm">How it works</a>
 </p>
@@ -25,15 +26,29 @@
 
 ## Introduction
 
-RelationshipKB is a free, open collection of short dating lessons. People share what dating taught them, and names and personal details stay out. Anyone can read the lessons or give them to an AI assistant.
+Most of what people learn about getting along stays private. It comes from arguments, breakups, apologies and repairs, and it rarely gets passed on, because the stories behind it belong to other people too. Yet that knowledge is exactly what helps in the next hard conversation, and it is what many people say is missing for their generation.
+
+RelationshipKB keeps the lesson and drops the story. It is a free, open collection of short relationship lessons, with no names or personal details, that anyone can read, ask or give to an AI assistant.
 
 Some example lessons:
 
-- **First dates:** Pick a short first date in a public place, so either person can leave easily.
-- **Texting:** Match the other person's pace of replies before deciding they have lost interest.
-- **Saying no:** A clear and kind no is better than slowly fading away.
+- **After an argument:** Talk with your partner instead of staying angry.
+- **Honesty:** Be honest with your partner, and apologize when you get it wrong.
+- **Breaking up:** A clear and kind no is better than slowly fading away.
 
-The collection is brand new. Its first six lessons are test lessons about research, so the dating lessons start with you.
+## Try it
+
+- **[Ask](https://sensein.group/RelationshipKB/#download):** describe the moment you are in, such as "we keep arguing about plans," and a chat window answers with the lessons that fit. It runs in your browser, so nothing you type is sent anywhere. **Copy this for your AI** turns the answer into a prompt that asks your AI for a few things you could say.
+- **[Memories](https://sensein.group/RelationshipKB/#memories):** read every lesson, filter them, and see where each one came from.
+
+## Where the lessons come from
+
+| Source | What it is | License | Where |
+| --- | --- | --- | --- |
+| People who share them here | lessons written on the web page, checked by the bot and approved by a person | CC0 | [`memories/`](memories/), built into [`global.memory`](global.memory) |
+| [Social Chemistry 101](https://github.com/mbforbes/social-chemistry-101) | 380 rules of thumb about dating and partners, written by paid crowd workers for a public research dataset (Forbes et al., EMNLP 2020) | CC BY-SA 4.0 | [`seed/social-chem-101/`](seed/social-chem-101/), with its own `global.memory` |
+
+The seed is a starting point until more people share their own lessons. It stays in its own folder because its license asks for credit and the same license on anything made from it. The first six lessons in `memories/` are test lessons about research. RelationshipKB collects nothing from social media or forums, and never copies anyone's story. [`pipeline/PLAN.md`](pipeline/PLAN.md) says how more lessons will be added.
 
 ## Algorithm
 
@@ -61,7 +76,7 @@ Which campus gives the best dating advice? When you share a lesson, you can pick
 
 **Use the lessons**
 
-On the [web page](https://sensein.group/RelationshipKB/#download), type a question to see the closest lessons. To use them with ChatGPT, Claude, Gemini or another assistant, press **Copy for your AI** and paste them into a new chat, or press **Download for your AI** and attach the file.
+On the [web page](https://sensein.group/RelationshipKB/#download), describe your situation in the chat to see the closest lessons. To use them with ChatGPT, Claude, Gemini or another assistant, press **Copy for your AI** and paste them into a new chat, or press **Download for your AI** and attach the file.
 
 **From the command line**
 
@@ -75,6 +90,6 @@ Maintainers: see [`.github/MAINTAINING.md`](.github/MAINTAINING.md).
 
 ## Acknowledgements
 
-- The lessons are in the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/), and the code is under the [MIT license](LICENSE).
+- The lessons people share are in the public domain under [CC0](https://creativecommons.org/publicdomain/zero/1.0/), and the code is under the [MIT license](LICENSE). The seed lessons in `seed/social-chem-101/` are adapted from Social Chemistry 101 by Maxwell Forbes, Jena D. Hwang, Vered Shwartz, Maarten Sap and Yejin Choi, under [CC BY-SA 4.0](seed/social-chem-101/LICENSE).
 - Generative AI helped build this project. Perplexity Computer built the first prototype, and Claude Code wrote much of the code and documentation. The authors take responsibility for all of it.
 - To cite RelationshipKB, cite the [paper](paper/), which uses the project's former name, MemoryKB.
