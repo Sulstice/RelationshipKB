@@ -4,7 +4,7 @@ The web page is [`index.html`](../index.html) at the repository root. [`pages.ym
 
 | Part | Where it lives | What it does |
 | --- | --- | --- |
-| The web page | [`../index.html`](../index.html) | Shows `global.memory` and the seed in `seed/social-chem-101/global.memory` as a mind of neurons. Ask is a chat that finds the lessons closest to a situation, in the browser. Memories lists every lesson with its source and license. Checks memories in the browser with the bot's rules, then sends them. Downloads `global.memory` and its exports. |
+| The web page | [`../index.html`](../index.html) | Shows `global.memory` and the seeds in `seed/` as a mind of neurons. Ask is a chat that finds the lessons closest to a situation, in the browser. Memories draws a knowledge graph of sources and themes, and lists every lesson with its source and license. Checks memories in the browser with the bot's rules, then sends them. Downloads `global.memory` and its exports. |
 | The rules | [`checks.js`](checks.js), with [`rules.js`](rules.js) | The bot's rules, word for word. `rules.js` is generated from `.github/memory.py`. |
 | The reader | [`registry.js`](registry.js) | Reads `global.memory`: its memories, vectors and checksums. Its exports are `memory.py export`, byte for byte. |
 | The relay | [`relay.js`](relay.js), a Cloudflare Worker | Optional. Refuses memories that break the rules, then opens the issue as the MemoryKB bot, a GitHub App. |

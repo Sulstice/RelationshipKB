@@ -109,9 +109,8 @@ test("the issue form the page opens is one the bot takes", () => {
   assert.match(page, /"&memories="/)
   assert.match(template, /^\s+id: memories$/m)
   assert.match(template, /^\s+label: Memory files$/m)
-  assert.match(template, /^\s+id: campus$/m)
-  assert.match(template, /^\s+label: Campus$/m)
-  assert.match(page, /"&campus="/)
+  assert.doesNotMatch(template, /campus/i, "the campus challenge is gone")
+  assert.doesNotMatch(page, /campus/i, "the campus challenge is gone")
   for (const label of Object.values(FORM_CONSENTS)) assert.ok(template.includes(`- label: ${label}`), label)
   assert.equal(FORM_CONSENTS.cc0, CONSENTS.cc0)
   const memories = [{ title: "Units first", text: "Compare the units of two measurements before you combine them in a report." },
@@ -119,13 +118,13 @@ test("the issue form the page opens is one the bot takes", () => {
                     { title: "Hooks", text: "Call the reset hook as f[x]() before each run, then check the log." },
                     { title: "Use [brackets", text: "Close them ]() and `ticks` before the next step in the build." }]
   // How GitHub writes an issue from the form: each field under its label, the ticked boxes as - [X]
-  const body = ["### Memory files", "", formJson(memories), "", "### Campus", "", "MIT", "", "### Before you submit", "",
+  const body = ["### Memory files", "", formJson(memories), "", "### Before you submit", "",
                 ...Object.values(FORM_CONSENTS).map(label => `- [X] ${label}`)].join("\n")
   const dir = mkdtempSync(join(tmpdir(), "memorykb-form-"))
   writeFileSync(join(dir, "event.json"), JSON.stringify({ issue: { number: 7, state: "open", body, labels: [], user: { login: "someone", type: "User" } } }))
   const reply = memory(repo, "intake", join(dir, "event.json"))
   assert.match(reply, /\*\*4 memories pass the automatic checks\.\*\*/)
-  assert.match(reply, /Campus: \*\*MIT\*\*/)
+  assert.doesNotMatch(reply, /Campus/)
   assert.ok(reply.includes(JSON.stringify(memories, null, 2)), reply)
 })
 

@@ -1,0 +1,100 @@
+"""Writes memories/*.json and sources.json from the list below. Run from seed/stage-and-song/: python3 -I tools/make.py"""
+# Lessons drawn from public-domain plays, songs and films. Each: (medium, work key, themes, title, text, note)
+W = {
+ "dolls-house": ("A Doll's House", "Henrik Ibsen", 1879, "play"),
+ "othello": ("Othello", "William Shakespeare", 1603, "play"),
+ "much-ado": ("Much Ado About Nothing", "William Shakespeare", 1598, "play"),
+ "romeo-juliet": ("Romeo and Juliet", "William Shakespeare", 1597, "play"),
+ "winters-tale": ("The Winter's Tale", "William Shakespeare", 1611, "play"),
+ "twelfth-night": ("Twelfth Night", "William Shakespeare", 1602, "play"),
+ "midsummer": ("A Midsummer Night's Dream", "William Shakespeare", 1600, "play"),
+ "as-you-like-it": ("As You Like It", "William Shakespeare", 1623, "play"),
+ "hedda-gabler": ("Hedda Gabler", "Henrik Ibsen", 1890, "play"),
+ "trifles": ("Trifles", "Susan Glaspell", 1916, "play"),
+ "cyrano": ("Cyrano de Bergerac", "Edmond Rostand", 1897, "play"),
+ "earnest": ("The Importance of Being Earnest", "Oscar Wilde", 1895, "play"),
+ "ideal-husband": ("An Ideal Husband", "Oscar Wilde", 1895, "play"),
+ "the-proposal": ("A Marriage Proposal", "Anton Chekhov", 1890, "play"),
+ "pygmalion": ("Pygmalion", "George Bernard Shaw", 1913, "play"),
+ "medea": ("Medea", "Euripides", -431, "play"),
+ "misanthrope": ("The Misanthrope", "Moli\u00e8re", 1666, "play"),
+ "st-louis-blues": ("St. Louis Blues", "W. C. Handy", 1914, "song"),
+ "downhearted-blues": ("Downhearted Blues", "Alberta Hunter and Lovie Austin", 1922, "song"),
+ "after-youve-gone": ("After You've Gone", "Turner Layton and Henry Creamer", 1918, "song"),
+ "aint-misbehavin": ("Ain't Misbehavin'", "Fats Waller, Harry Brooks and Andy Razaf", 1929, "song"),
+ "am-i-blue": ("Am I Blue?", "Harry Akst and Grant Clarke", 1929, "song"),
+ "body-and-soul": ("Body and Soul", "Johnny Green, Edward Heyman, Robert Sour and Frank Eyton", 1930, "song"),
+ "the-man-i-love": ("The Man I Love", "George and Ira Gershwin", 1924, "song"),
+ "someone-to-watch": ("Someone to Watch Over Me", "George and Ira Gershwin", 1926, "song"),
+ "cant-give-you": ("I Can't Give You Anything but Love", "Jimmy McHugh and Dorothy Fields", 1928, "song"),
+ "my-blue-heaven": ("My Blue Heaven", "Walter Donaldson and George Whiting", 1927, "song"),
+ "mean-to-me": ("Mean to Me", "Fred E. Ahlert and Roy Turk", 1929, "song"),
+ "careless-love": ("Careless Love", "traditional", None, "song"),
+ "frankie-johnny": ("Frankie and Johnny", "traditional", None, "song"),
+ "sunrise": ("Sunrise: A Song of Two Humans", "F. W. Murnau", 1927, "film"),
+ "the-crowd": ("The Crowd", "King Vidor", 1928, "film"),
+ "his-girl-friday": ("His Girl Friday", "Howard Hawks", 1940, "film"),
+ "penny-serenade": ("Penny Serenade", "George Stevens", 1941, "film"),
+ "made-for-each-other": ("Made for Each Other", "John Cromwell", 1939, "film"),
+ "charade": ("Charade", "Stanley Donen", 1963, "film"),
+}
+L = [
+ ("dolls-house","respect","Treat your partner as an equal","A partner is an adult, not a pet or a possession. Talk through money, worries and big decisions together, as equals.","A husband treats his wife like a doll and a child, and in the end she leaves to find herself."),
+ ("dolls-house","honesty trust","Bring money secrets into the open","A secret kept to protect a partner can still break trust when it comes out. Raise hard money problems early, together.","A wife secretly borrows money to save her husband's life, and the secret nearly ruins them."),
+ ("dolls-house","care respect","Stand by a partner when a mistake surfaces","When a partner's mistake comes to light, stand with them first and sort out the rest together. Caring more about appearances than about the person ends love.","The husband's first thought, when the secret comes out, is for his own reputation."),
+ ("othello","trust arguments","Ask your partner before believing a rumor","When someone hints that a partner is unfaithful, ask the partner calmly and directly before believing it. Jealousy fed by gossip can destroy what was never broken.","A trusted friend's lies convince a husband that his faithful wife is cheating."),
+ ("othello","trust","Treat jealousy as a feeling, not proof","Jealousy turns small things into evidence. Name the feeling, say it out loud to your partner, and really listen to the answer.","A lost handkerchief becomes, in a jealous mind, proof of an affair."),
+ ("much-ado","respect arguments","Raise doubts in private, never in public","Even when you fear the worst, raise it privately. A public accusation wounds deeply and is hard to take back, especially when it turns out to be false.","A groom, tricked into doubting his bride, shames her at the altar."),
+ ("much-ado","dating arguments","Say what you feel under the teasing","Playful sparring can hide real feelings. At some point, drop the jokes and say plainly what the other person means to you.","Two sharp-tongued rivals trade insults until friends trick them into admitting their love."),
+ ("romeo-juliet","dating","Slow down before life-changing choices","Strong early feelings are real, but they are not a plan. Take time before making life-changing choices for someone just met.","Two young lovers marry within days of meeting, and every choice after is rushed."),
+ ("romeo-juliet","arguments","Make sure the important message arrives","A plan that depends on one message getting through is fragile. For anything important, confirm that your partner actually heard it.","A letter explaining the plan never reaches him, and the tragedy follows."),
+ ("winters-tale","trust","Check where suspicion comes from","Sometimes suspicion grows from one's own fears rather than anything a partner did. Before accusing, ask what evidence there really is.","A king suddenly convinces himself that his wife and his best friend are lovers, with no reason at all."),
+ ("winters-tale","apology","Show change after a serious wrong","After a serious wrong, an apology is the start, not the end. Showing change over time is what rebuilds trust.","The king spends years in repentance before the reconciliation at the end."),
+ ("twelfth-night","dating","Love the person, not the idea of them","Being in love with the idea of someone is different from knowing them. Spend time learning who the person really is.","A duke is more in love with being in love than with the countess he courts."),
+ ("midsummer","arguments","Expect rough patches","Every relationship goes through confusing, bumpy stretches. A rough patch does not mean it is failing; how both people handle it matters more.","Four young lovers' affections swap and tangle in one chaotic night in the woods."),
+ ("as-you-like-it","dating","Notice how someone treats you on ordinary days","Courtship shows the best days. Pay attention to how a partner treats you on ordinary, tired days too.","Disguised as a young man, the heroine warns her suitor that people change once the wooing is over."),
+ ("hedda-gabler","dating care","Choose company, not only security","Choosing a partner only for comfort or status can leave both people lonely. Look for someone whose company you truly want.","A woman marries a dull, kind scholar for security and is bored and bitter from the start."),
+ ("trifles","safety care","Notice the quiet signs of control","Isolation, silence and a partner who takes away small joys can be signs of abuse. Check on a friend who has gone quiet, and listen without judging.","Neighbors piece together years of isolation and cruelty in a farmhouse marriage from small household details."),
+ ("trifles","care","Loneliness inside a marriage is real","A marriage can look fine from outside and still be cold and isolating. Warmth, company and small kindnesses matter every day.","The wife had no company, no music and no visitors for years."),
+ ("cyrano","honesty dating","Say your feelings in your own words","Borrowed words can win someone, but the relationship is then built on someone else. Say your own feelings, even clumsily.","A poet writes love letters for a handsome friend, and she falls for the words, not the man."),
+ ("cyrano","dating","Don't wait for the perfect moment to confess","Waiting for the perfect moment to share feelings can mean the moment never comes. Say it while it can still matter.","The poet keeps his love secret for years and confesses only at the end of his life."),
+ ("earnest","honesty dating","Let people fall for who you really are","Inventing a persona to impress someone is comedy on stage and trouble in life. Let people fall for who you really are.","Two young men invent false names and imaginary friends to court the women they love."),
+ ("ideal-husband","honesty apology","Leave room for a partner's past mistakes","Holding a partner to a flawless ideal makes honesty dangerous. Leave room for past mistakes, so the truth can be told.","A wife worships her husband as perfect, so he cannot tell her about an old wrong."),
+ ("the-proposal","arguments","Let small points go","Arguing over who is right about small things can push aside what both people actually want. Let the little points go.","A man comes to propose and the couple end up quarreling about a meadow and whose dog is better."),
+ ("pygmalion","respect","Don't treat a partner as a project","Trying to remake someone into your project is a form of disrespect. Treat them with the courtesy you would want.","A professor reshapes a flower seller's speech and manners and then ignores her feelings."),
+ ("medea","breakup","End a relationship honestly","Abandoning a partner for advantage and calling it reasonable deepens the wound. If a relationship must end, end it honestly and with care.","A husband leaves his wife for a royal marriage and insists it is for the best."),
+ ("medea","breakup safety","Step away from the urge for revenge","Betrayal can bring rage that wants revenge. Revenge only adds harm; step away, cool down and get support instead.","Betrayed, she takes a terrible revenge that destroys everyone."),
+ ("misanthrope","honesty respect","Be honest and kind at once","Honesty without kindness becomes cruelty, and kindness without honesty becomes flattery. A good partner manages both.","A man who demands total bluntness loves a woman who flatters everyone."),
+ ("st-louis-blues","breakup","Let yourself grieve after being left","Being left for someone else hurts deeply. Let yourself grieve and lean on people who care, instead of pretending to be fine.","The singer mourns a man who left with another woman."),
+ ("downhearted-blues","breakup safety","Leave a partner who keeps mistreating you","No one has to stay with a partner who keeps mistreating them. Leaving can hurt and still be the right choice.","The singer has been mistreated and is done with it."),
+ ("after-youve-gone","breakup arguments","Cool down before walking away","Leaving in a moment of anger can bring regret later. Cool down before ending something that still matters.","A warning to a departing lover that they will regret leaving."),
+ ("aint-misbehavin","faithful trust","Stay true when apart","Time apart tests a relationship. Keeping commitments when no one is watching is what makes trust possible.","The singer stays home and faithful while waiting for a lover."),
+ ("am-i-blue","breakup","Feeling low after a breakup passes","Feeling low after someone leaves is normal, and it passes with time. Be patient and gentle with yourself.","The singer is heartbroken after a partner walks out."),
+ ("body-and-soul","respect care","Look for love that goes both ways","Giving everything to someone who does not give back leaves one person empty. Look for care that flows in both directions.","The singer gives body and soul to someone who keeps doing them wrong."),
+ ("the-man-i-love","dating","Keep living while waiting for love","Hoping for the right person is part of many lives. Keep living fully in the meantime.","The singer dreams of the love who will come someday."),
+ ("someone-to-watch","care arguments","Say what kind of care you need","Wanting a partner who looks out for you is not weakness. Say plainly what kind of care you need.","The singer longs for someone to watch over them."),
+ ("cant-give-you","care","Give time and attention, not just things","Expensive dates and presents are not the measure of love. Time, attention and affection are what partners remember.","A couple too poor for diamonds have love to give instead."),
+ ("my-blue-heaven","care","Build the small daily comforts","A shared home is held up by small comforts: a smile at the door, a meal together, a moment to talk.","A song about a simple, happy home with the one you love."),
+ ("mean-to-me","respect safety","Notice the pattern of unkindness","A partner who is often cruel and then sweet is still being unkind. Notice the pattern, not just the good moments.","The singer asks a lover why they must be so mean."),
+ ("careless-love","respect care","Handle someone's heart with care","Treating someone's heart carelessly causes lasting pain. Be gentle with people who trust you with their feelings.","An old folk song about the damage careless love does."),
+ ("frankie-johnny","faithful safety","Get support before acting on betrayal","Infidelity can bring hurt deep enough to cloud judgment. If betrayal leaves you furious, step away and get support before acting.","He cheats on her, and her rage ends in violence."),
+ ("sunrise","apology care","Rediscover each other after a hard stretch","A strained marriage can find its way back when the one who did wrong shows real change and both spend time together again, away from routine.","A farmer nearly harms his wife, then wins back her trust on a day together in the city."),
+ ("the-crowd","care arguments","Face money stress as a team","Money worries and dashed dreams strain a marriage. Facing them together, without blame, keeps a couple on the same side.","A young couple's marriage frays under money trouble and a husband's disappointed ambitions."),
+ ("his-girl-friday","breakup respect","Respect an ex who has moved on","When an ex has moved on, respect it. Schemes to win someone back ignore what they have said they want.","An editor schemes to win back his former wife on the eve of her new marriage."),
+ ("penny-serenade","care arguments","Keep talking through grief","Grief can push partners apart, each hurting alone. Keep talking through a loss, even when the words are hard.","A couple nearly separates under the weight of a shared loss."),
+ ("made-for-each-other","boundaries","Make decisions as a couple first","Pressure from relatives and bosses can crowd a new marriage. Decide together first, then deal with everyone else.","A young couple struggles with an interfering parent, money and a demanding job."),
+ ("charade","honesty trust dating","Ask for the truth when stories change","When someone keeps changing their story, it is fair to ask for the truth before trusting them with more.","A man gives a new name each time his story falls apart."),
+]
+import json, collections, sys
+by = collections.defaultdict(list); meta = {"works": {}, "lessons": {}}
+titles=set()
+for key, themes, title, text, note in L:
+    assert key in W and title not in titles, title; titles.add(title)
+    by[W[key][3]].append({"title": title, "text": text})
+    meta["lessons"][title] = {"work": key, "themes": themes.split(), "note": note}
+for k, (work, creator, year, medium) in W.items():
+    meta["works"][k] = {"work": work, "creator": creator, "year": year, "medium": medium}
+for medium, ms in by.items():
+    with open(f"memories/{medium}s.json", "w") as f: json.dump(ms, f, indent=2); f.write("\n")
+with open("sources.json", "w") as f: json.dump(meta, f, indent=2, ensure_ascii=False); f.write("\n")
+print({m: len(v) for m, v in by.items()}, len(L))

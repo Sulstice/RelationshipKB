@@ -6,7 +6,6 @@
 <a href="https://sensein.group/RelationshipKB/#download">Ask what to say</a> ·
 <a href="https://sensein.group/RelationshipKB/#memories">Every lesson</a> ·
 <a href="https://sensein.group/RelationshipKB/#upload">Share a lesson</a> ·
-<a href="https://sensein.group/RelationshipKB/#campuses">Campus challenge</a> ·
 <a href="#algorithm">How it works</a>
 </p>
 
@@ -17,10 +16,6 @@
 <img alt="words indexed: 70" src="https://img.shields.io/badge/words%20indexed-70-0e7490">
 <img alt="embedding: 6 dimensions" src="https://img.shields.io/badge/embedding-6%20dimensions-7c3aed">
 <img alt="global.memory: 6.7 KB" src="https://img.shields.io/badge/global.memory-6.7%20KB-475569">
-</p>
-<p align="center">
-<img alt="Harvard: 0 lessons" src="https://img.shields.io/badge/Harvard-0%20lessons-be185d">
-<img alt="MIT: 0 lessons" src="https://img.shields.io/badge/MIT-0%20lessons-be185d">
 </p>
 <!-- stats:end -->
 
@@ -39,7 +34,7 @@ Some example lessons:
 ## Try it
 
 - **[Ask](https://sensein.group/RelationshipKB/#download):** describe the moment you are in, such as "we keep arguing about plans," and a chat window answers with the lessons that fit. It runs in your browser, so nothing you type is sent anywhere. **Copy this for your AI** turns the answer into a prompt that asks your AI for a few things you could say.
-- **[Memories](https://sensein.group/RelationshipKB/#memories):** read every lesson, filter them, and see where each one came from.
+- **[Memories](https://sensein.group/RelationshipKB/#memories):** a small knowledge graph links each source to the themes its lessons cover, such as honesty, jealousy, apology and breaking up. Click a theme, a source, or a single play, song or film to read its lessons.
 
 ## Where the lessons come from
 
@@ -47,8 +42,9 @@ Some example lessons:
 | --- | --- | --- | --- |
 | People who share them here | lessons written on the web page, checked by the bot and approved by a person | CC0 | [`memories/`](memories/), built into [`global.memory`](global.memory) |
 | [Social Chemistry 101](https://github.com/mbforbes/social-chemistry-101) | 380 rules of thumb about dating and partners, written by paid crowd workers for a public research dataset (Forbes et al., EMNLP 2020) | CC BY-SA 4.0 | [`seed/social-chem-101/`](seed/social-chem-101/), with its own `global.memory` |
+| Public-domain plays, songs and films | 45 lessons drawn from plays by Shakespeare, Ibsen, Wilde, Chekhov and others, blues and jazz standards from 1914 to 1930 (the roots of R&B), and public-domain films; written in plain words, with no lines or lyrics copied | CC0 | [`seed/stage-and-song/`](seed/stage-and-song/), with `sources.json` naming each lesson's work |
 
-The seed is a starting point until more people share their own lessons. It stays in its own folder because its license asks for credit and the same license on anything made from it. The first six lessons in `memories/` are test lessons about research. RelationshipKB collects nothing from social media or forums, and never copies anyone's story. [`pipeline/PLAN.md`](pipeline/PLAN.md) says how more lessons will be added.
+The seeds are a starting point until more people share their own lessons. Each keeps its own folder: Social Chemistry 101 because its license asks for credit and the same license on anything made from it, and the plays, songs and films because they are drawn from fiction. Modern R&B, plays and films are copyrighted, so only public-domain works are used. The first six lessons in `memories/` are test lessons about research. RelationshipKB collects nothing from social media or forums, and never copies anyone's story. [`pipeline/PLAN.md`](pipeline/PLAN.md) says how more lessons will be added.
 
 ## Algorithm
 
@@ -69,10 +65,6 @@ Only the lessons people share go into the file, so it cannot reveal anything els
 4. Press **Send through GitHub**. On GitHub, tick the three boxes and press **Create**. You need a free GitHub account.
 
 Everything you share is public, so never write about a specific person. To remove a lesson, use **Report a vulnerability** on the Security tab.
-
-**Campus challenge**
-
-Which campus gives the best dating advice? When you share a lesson, you can pick your campus. Each approved lesson counts for that campus on the [leaderboard](https://sensein.group/RelationshipKB/#campuses). Only the campus is stored with a lesson, never a name or an account. A link such as `https://sensein.group/RelationshipKB/?campus=mit#upload` picks the campus for you. To add a campus, open an issue.
 
 **Use the lessons**
 

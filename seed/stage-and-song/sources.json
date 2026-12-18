@@ -1,0 +1,563 @@
+{
+  "works": {
+    "dolls-house": {
+      "work": "A Doll's House",
+      "creator": "Henrik Ibsen",
+      "year": 1879,
+      "medium": "play"
+    },
+    "othello": {
+      "work": "Othello",
+      "creator": "William Shakespeare",
+      "year": 1603,
+      "medium": "play"
+    },
+    "much-ado": {
+      "work": "Much Ado About Nothing",
+      "creator": "William Shakespeare",
+      "year": 1598,
+      "medium": "play"
+    },
+    "romeo-juliet": {
+      "work": "Romeo and Juliet",
+      "creator": "William Shakespeare",
+      "year": 1597,
+      "medium": "play"
+    },
+    "winters-tale": {
+      "work": "The Winter's Tale",
+      "creator": "William Shakespeare",
+      "year": 1611,
+      "medium": "play"
+    },
+    "twelfth-night": {
+      "work": "Twelfth Night",
+      "creator": "William Shakespeare",
+      "year": 1602,
+      "medium": "play"
+    },
+    "midsummer": {
+      "work": "A Midsummer Night's Dream",
+      "creator": "William Shakespeare",
+      "year": 1600,
+      "medium": "play"
+    },
+    "as-you-like-it": {
+      "work": "As You Like It",
+      "creator": "William Shakespeare",
+      "year": 1623,
+      "medium": "play"
+    },
+    "hedda-gabler": {
+      "work": "Hedda Gabler",
+      "creator": "Henrik Ibsen",
+      "year": 1890,
+      "medium": "play"
+    },
+    "trifles": {
+      "work": "Trifles",
+      "creator": "Susan Glaspell",
+      "year": 1916,
+      "medium": "play"
+    },
+    "cyrano": {
+      "work": "Cyrano de Bergerac",
+      "creator": "Edmond Rostand",
+      "year": 1897,
+      "medium": "play"
+    },
+    "earnest": {
+      "work": "The Importance of Being Earnest",
+      "creator": "Oscar Wilde",
+      "year": 1895,
+      "medium": "play"
+    },
+    "ideal-husband": {
+      "work": "An Ideal Husband",
+      "creator": "Oscar Wilde",
+      "year": 1895,
+      "medium": "play"
+    },
+    "the-proposal": {
+      "work": "A Marriage Proposal",
+      "creator": "Anton Chekhov",
+      "year": 1890,
+      "medium": "play"
+    },
+    "pygmalion": {
+      "work": "Pygmalion",
+      "creator": "George Bernard Shaw",
+      "year": 1913,
+      "medium": "play"
+    },
+    "medea": {
+      "work": "Medea",
+      "creator": "Euripides",
+      "year": -431,
+      "medium": "play"
+    },
+    "misanthrope": {
+      "work": "The Misanthrope",
+      "creator": "Molière",
+      "year": 1666,
+      "medium": "play"
+    },
+    "st-louis-blues": {
+      "work": "St. Louis Blues",
+      "creator": "W. C. Handy",
+      "year": 1914,
+      "medium": "song"
+    },
+    "downhearted-blues": {
+      "work": "Downhearted Blues",
+      "creator": "Alberta Hunter and Lovie Austin",
+      "year": 1922,
+      "medium": "song"
+    },
+    "after-youve-gone": {
+      "work": "After You've Gone",
+      "creator": "Turner Layton and Henry Creamer",
+      "year": 1918,
+      "medium": "song"
+    },
+    "aint-misbehavin": {
+      "work": "Ain't Misbehavin'",
+      "creator": "Fats Waller, Harry Brooks and Andy Razaf",
+      "year": 1929,
+      "medium": "song"
+    },
+    "am-i-blue": {
+      "work": "Am I Blue?",
+      "creator": "Harry Akst and Grant Clarke",
+      "year": 1929,
+      "medium": "song"
+    },
+    "body-and-soul": {
+      "work": "Body and Soul",
+      "creator": "Johnny Green, Edward Heyman, Robert Sour and Frank Eyton",
+      "year": 1930,
+      "medium": "song"
+    },
+    "the-man-i-love": {
+      "work": "The Man I Love",
+      "creator": "George and Ira Gershwin",
+      "year": 1924,
+      "medium": "song"
+    },
+    "someone-to-watch": {
+      "work": "Someone to Watch Over Me",
+      "creator": "George and Ira Gershwin",
+      "year": 1926,
+      "medium": "song"
+    },
+    "cant-give-you": {
+      "work": "I Can't Give You Anything but Love",
+      "creator": "Jimmy McHugh and Dorothy Fields",
+      "year": 1928,
+      "medium": "song"
+    },
+    "my-blue-heaven": {
+      "work": "My Blue Heaven",
+      "creator": "Walter Donaldson and George Whiting",
+      "year": 1927,
+      "medium": "song"
+    },
+    "mean-to-me": {
+      "work": "Mean to Me",
+      "creator": "Fred E. Ahlert and Roy Turk",
+      "year": 1929,
+      "medium": "song"
+    },
+    "careless-love": {
+      "work": "Careless Love",
+      "creator": "traditional",
+      "year": null,
+      "medium": "song"
+    },
+    "frankie-johnny": {
+      "work": "Frankie and Johnny",
+      "creator": "traditional",
+      "year": null,
+      "medium": "song"
+    },
+    "sunrise": {
+      "work": "Sunrise: A Song of Two Humans",
+      "creator": "F. W. Murnau",
+      "year": 1927,
+      "medium": "film"
+    },
+    "the-crowd": {
+      "work": "The Crowd",
+      "creator": "King Vidor",
+      "year": 1928,
+      "medium": "film"
+    },
+    "his-girl-friday": {
+      "work": "His Girl Friday",
+      "creator": "Howard Hawks",
+      "year": 1940,
+      "medium": "film"
+    },
+    "penny-serenade": {
+      "work": "Penny Serenade",
+      "creator": "George Stevens",
+      "year": 1941,
+      "medium": "film"
+    },
+    "made-for-each-other": {
+      "work": "Made for Each Other",
+      "creator": "John Cromwell",
+      "year": 1939,
+      "medium": "film"
+    },
+    "charade": {
+      "work": "Charade",
+      "creator": "Stanley Donen",
+      "year": 1963,
+      "medium": "film"
+    }
+  },
+  "lessons": {
+    "Treat your partner as an equal": {
+      "work": "dolls-house",
+      "themes": [
+        "respect"
+      ],
+      "note": "A husband treats his wife like a doll and a child, and in the end she leaves to find herself."
+    },
+    "Bring money secrets into the open": {
+      "work": "dolls-house",
+      "themes": [
+        "honesty",
+        "trust"
+      ],
+      "note": "A wife secretly borrows money to save her husband's life, and the secret nearly ruins them."
+    },
+    "Stand by a partner when a mistake surfaces": {
+      "work": "dolls-house",
+      "themes": [
+        "care",
+        "respect"
+      ],
+      "note": "The husband's first thought, when the secret comes out, is for his own reputation."
+    },
+    "Ask your partner before believing a rumor": {
+      "work": "othello",
+      "themes": [
+        "trust",
+        "arguments"
+      ],
+      "note": "A trusted friend's lies convince a husband that his faithful wife is cheating."
+    },
+    "Treat jealousy as a feeling, not proof": {
+      "work": "othello",
+      "themes": [
+        "trust"
+      ],
+      "note": "A lost handkerchief becomes, in a jealous mind, proof of an affair."
+    },
+    "Raise doubts in private, never in public": {
+      "work": "much-ado",
+      "themes": [
+        "respect",
+        "arguments"
+      ],
+      "note": "A groom, tricked into doubting his bride, shames her at the altar."
+    },
+    "Say what you feel under the teasing": {
+      "work": "much-ado",
+      "themes": [
+        "dating",
+        "arguments"
+      ],
+      "note": "Two sharp-tongued rivals trade insults until friends trick them into admitting their love."
+    },
+    "Slow down before life-changing choices": {
+      "work": "romeo-juliet",
+      "themes": [
+        "dating"
+      ],
+      "note": "Two young lovers marry within days of meeting, and every choice after is rushed."
+    },
+    "Make sure the important message arrives": {
+      "work": "romeo-juliet",
+      "themes": [
+        "arguments"
+      ],
+      "note": "A letter explaining the plan never reaches him, and the tragedy follows."
+    },
+    "Check where suspicion comes from": {
+      "work": "winters-tale",
+      "themes": [
+        "trust"
+      ],
+      "note": "A king suddenly convinces himself that his wife and his best friend are lovers, with no reason at all."
+    },
+    "Show change after a serious wrong": {
+      "work": "winters-tale",
+      "themes": [
+        "apology"
+      ],
+      "note": "The king spends years in repentance before the reconciliation at the end."
+    },
+    "Love the person, not the idea of them": {
+      "work": "twelfth-night",
+      "themes": [
+        "dating"
+      ],
+      "note": "A duke is more in love with being in love than with the countess he courts."
+    },
+    "Expect rough patches": {
+      "work": "midsummer",
+      "themes": [
+        "arguments"
+      ],
+      "note": "Four young lovers' affections swap and tangle in one chaotic night in the woods."
+    },
+    "Notice how someone treats you on ordinary days": {
+      "work": "as-you-like-it",
+      "themes": [
+        "dating"
+      ],
+      "note": "Disguised as a young man, the heroine warns her suitor that people change once the wooing is over."
+    },
+    "Choose company, not only security": {
+      "work": "hedda-gabler",
+      "themes": [
+        "dating",
+        "care"
+      ],
+      "note": "A woman marries a dull, kind scholar for security and is bored and bitter from the start."
+    },
+    "Notice the quiet signs of control": {
+      "work": "trifles",
+      "themes": [
+        "safety",
+        "care"
+      ],
+      "note": "Neighbors piece together years of isolation and cruelty in a farmhouse marriage from small household details."
+    },
+    "Loneliness inside a marriage is real": {
+      "work": "trifles",
+      "themes": [
+        "care"
+      ],
+      "note": "The wife had no company, no music and no visitors for years."
+    },
+    "Say your feelings in your own words": {
+      "work": "cyrano",
+      "themes": [
+        "honesty",
+        "dating"
+      ],
+      "note": "A poet writes love letters for a handsome friend, and she falls for the words, not the man."
+    },
+    "Don't wait for the perfect moment to confess": {
+      "work": "cyrano",
+      "themes": [
+        "dating"
+      ],
+      "note": "The poet keeps his love secret for years and confesses only at the end of his life."
+    },
+    "Let people fall for who you really are": {
+      "work": "earnest",
+      "themes": [
+        "honesty",
+        "dating"
+      ],
+      "note": "Two young men invent false names and imaginary friends to court the women they love."
+    },
+    "Leave room for a partner's past mistakes": {
+      "work": "ideal-husband",
+      "themes": [
+        "honesty",
+        "apology"
+      ],
+      "note": "A wife worships her husband as perfect, so he cannot tell her about an old wrong."
+    },
+    "Let small points go": {
+      "work": "the-proposal",
+      "themes": [
+        "arguments"
+      ],
+      "note": "A man comes to propose and the couple end up quarreling about a meadow and whose dog is better."
+    },
+    "Don't treat a partner as a project": {
+      "work": "pygmalion",
+      "themes": [
+        "respect"
+      ],
+      "note": "A professor reshapes a flower seller's speech and manners and then ignores her feelings."
+    },
+    "End a relationship honestly": {
+      "work": "medea",
+      "themes": [
+        "breakup"
+      ],
+      "note": "A husband leaves his wife for a royal marriage and insists it is for the best."
+    },
+    "Step away from the urge for revenge": {
+      "work": "medea",
+      "themes": [
+        "breakup",
+        "safety"
+      ],
+      "note": "Betrayed, she takes a terrible revenge that destroys everyone."
+    },
+    "Be honest and kind at once": {
+      "work": "misanthrope",
+      "themes": [
+        "honesty",
+        "respect"
+      ],
+      "note": "A man who demands total bluntness loves a woman who flatters everyone."
+    },
+    "Let yourself grieve after being left": {
+      "work": "st-louis-blues",
+      "themes": [
+        "breakup"
+      ],
+      "note": "The singer mourns a man who left with another woman."
+    },
+    "Leave a partner who keeps mistreating you": {
+      "work": "downhearted-blues",
+      "themes": [
+        "breakup",
+        "safety"
+      ],
+      "note": "The singer has been mistreated and is done with it."
+    },
+    "Cool down before walking away": {
+      "work": "after-youve-gone",
+      "themes": [
+        "breakup",
+        "arguments"
+      ],
+      "note": "A warning to a departing lover that they will regret leaving."
+    },
+    "Stay true when apart": {
+      "work": "aint-misbehavin",
+      "themes": [
+        "faithful",
+        "trust"
+      ],
+      "note": "The singer stays home and faithful while waiting for a lover."
+    },
+    "Feeling low after a breakup passes": {
+      "work": "am-i-blue",
+      "themes": [
+        "breakup"
+      ],
+      "note": "The singer is heartbroken after a partner walks out."
+    },
+    "Look for love that goes both ways": {
+      "work": "body-and-soul",
+      "themes": [
+        "respect",
+        "care"
+      ],
+      "note": "The singer gives body and soul to someone who keeps doing them wrong."
+    },
+    "Keep living while waiting for love": {
+      "work": "the-man-i-love",
+      "themes": [
+        "dating"
+      ],
+      "note": "The singer dreams of the love who will come someday."
+    },
+    "Say what kind of care you need": {
+      "work": "someone-to-watch",
+      "themes": [
+        "care",
+        "arguments"
+      ],
+      "note": "The singer longs for someone to watch over them."
+    },
+    "Give time and attention, not just things": {
+      "work": "cant-give-you",
+      "themes": [
+        "care"
+      ],
+      "note": "A couple too poor for diamonds have love to give instead."
+    },
+    "Build the small daily comforts": {
+      "work": "my-blue-heaven",
+      "themes": [
+        "care"
+      ],
+      "note": "A song about a simple, happy home with the one you love."
+    },
+    "Notice the pattern of unkindness": {
+      "work": "mean-to-me",
+      "themes": [
+        "respect",
+        "safety"
+      ],
+      "note": "The singer asks a lover why they must be so mean."
+    },
+    "Handle someone's heart with care": {
+      "work": "careless-love",
+      "themes": [
+        "respect",
+        "care"
+      ],
+      "note": "An old folk song about the damage careless love does."
+    },
+    "Get support before acting on betrayal": {
+      "work": "frankie-johnny",
+      "themes": [
+        "faithful",
+        "safety"
+      ],
+      "note": "He cheats on her, and her rage ends in violence."
+    },
+    "Rediscover each other after a hard stretch": {
+      "work": "sunrise",
+      "themes": [
+        "apology",
+        "care"
+      ],
+      "note": "A farmer nearly harms his wife, then wins back her trust on a day together in the city."
+    },
+    "Face money stress as a team": {
+      "work": "the-crowd",
+      "themes": [
+        "care",
+        "arguments"
+      ],
+      "note": "A young couple's marriage frays under money trouble and a husband's disappointed ambitions."
+    },
+    "Respect an ex who has moved on": {
+      "work": "his-girl-friday",
+      "themes": [
+        "breakup",
+        "respect"
+      ],
+      "note": "An editor schemes to win back his former wife on the eve of her new marriage."
+    },
+    "Keep talking through grief": {
+      "work": "penny-serenade",
+      "themes": [
+        "care",
+        "arguments"
+      ],
+      "note": "A couple nearly separates under the weight of a shared loss."
+    },
+    "Make decisions as a couple first": {
+      "work": "made-for-each-other",
+      "themes": [
+        "boundaries"
+      ],
+      "note": "A young couple struggles with an interfering parent, money and a demanding job."
+    },
+    "Ask for the truth when stories change": {
+      "work": "charade",
+      "themes": [
+        "honesty",
+        "trust",
+        "dating"
+      ],
+      "note": "A man gives a new name each time his story falls apart."
+    }
+  }
+}
