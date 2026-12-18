@@ -154,6 +154,26 @@ fieldset.agreements[hidden]{display:none}
 .answer small{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--faint);margin-top:2px}
 .take{margin-top:28px;border-top:1px solid var(--line);padding-top:20px}
 .take .actions{margin-top:0}
+/* ask: a chat window */
+.chat{display:flex;flex-direction:column;gap:12px;margin:18px 0 14px;max-height:46vh;overflow:auto;padding-right:4px}
+.msg{max-width:88%;border-radius:18px;padding:12px 16px;line-height:1.5}
+.msg.me{align-self:flex-end;background:rgba(185,168,255,.16);border:1px solid rgba(185,168,255,.3);border-bottom-right-radius:6px}
+.msg.bot{align-self:flex-start;background:rgba(255,255,255,.04);border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg.bot>p{margin:0 0 8px}.msg.bot>p:last-child{margin-bottom:0}
+.msg .answer{font-size:16px;margin-top:8px}
+.msg .linkbtn{font-size:13px;margin-top:10px}
+/* memories: every lesson, and its source */
+.mtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 6px}
+.mtools input{flex:1 1 220px;min-width:0;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:99px;padding:10px 16px;color:var(--ink);font:15px var(--sans);outline:none}
+.mtools input:focus{border-color:var(--violet)}
+.src{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:99px;color:var(--soft);font:13px var(--sans);padding:6px 12px;cursor:pointer}
+.src[aria-pressed=true],.src:hover{color:var(--ink);border-color:var(--violet);background:rgba(185,168,255,.1)}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.sources div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--soft);line-height:1.45}
+.sources b{display:block;color:var(--ink);font-weight:500;margin-bottom:2px}
+.mlist{display:grid;gap:8px;margin-top:10px}
+.answer small a{color:inherit}
+.answer.seed{border-left-color:var(--violet);background:rgba(185,168,255,.05)}
 /* campuses */
 .board{display:grid;gap:8px}
 .board button{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:14px;width:100%;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:12px 16px;color:var(--ink);font:15px var(--sans);cursor:pointer;text-align:left}
@@ -171,10 +191,11 @@ fieldset.agreements[hidden]{display:none}
 .campus[hidden]{display:none}
 .campus select{font:16px var(--sans);background-color:rgba(12,12,28,.9)}
 .challenge{margin-top:18px}
-@media(max-width:760px){header{padding:0 12px}header .mark{display:none}header nav button{padding:7px 8px;font-size:12.5px}#calm{display:none}
+@media(max-width:760px){header{padding:0 12px}header .mark{display:none}header nav{max-width:100%;overflow-x:auto;scrollbar-width:none}header nav::-webkit-scrollbar{display:none}header nav button{padding:7px 8px;font-size:12.5px;flex:none}#calm{display:none}
   .board button{grid-template-columns:90px 1fr 70px;gap:10px}.ask{flex-direction:column}.ask .btn{justify-content:center}
   #voices{display:none}#home .eyebrow{display:none}
   #home{justify-content:center;align-items:flex-end;padding-bottom:40px}#home .intro{margin:0;text-align:center}.actions{justify-content:center}
+  .sources{grid-template-columns:1fr}.msg{max-width:96%}
   .flow,.stats{grid-template-columns:1fr 1fr}#form .gate{margin:20px -24px 0;padding:14px 24px 18px}.install{grid-template-columns:1fr;gap:10px}.card{padding:24px}}
 @media(max-width:480px){.flow{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.view,.voice{transition:none}}
@@ -191,7 +212,8 @@ fieldset.agreements[hidden]{display:none}
   <nav aria-label="Pages">
     <button type="button" data-go="home" aria-current="page">Home</button>
     <button type="button" data-go="upload">Upload</button>
-    <button type="button" data-go="download">Use it</button>
+    <button type="button" data-go="download">Ask</button>
+    <button type="button" data-go="memories">Memories</button>
     <button type="button" data-go="campuses">Campuses</button>
     <button type="button" data-go="about">About</button>
     <button type="button" data-go="stats">Stats</button>
@@ -203,13 +225,13 @@ fieldset.agreements[hidden]{display:none}
 <section id="home" class="view on" aria-label="Home">
   <div class="intro">
     <p class="eyebrow">The shared relationship memory</p>
-    <h1>This can help improve your dating life.</h1>
-    <p class="lede">Every neuron is a de-identified lesson from a relationship: romantic, friendship, family or work. Share what you learned, or give the shared memory to your AI so it can respond with more human context.</p>
+    <h1>What people learn in private, shared with everyone.</h1>
+    <p class="lede">What we learn from arguments and relationships usually stays hidden, even though it shapes how we treat each other. Every neuron here is one of those lessons, with every person removed. Ask what to say in a hard moment, or share what a relationship taught you.</p>
     <div class="actions">
-      <button class="btn primary" type="button" data-go="upload">Share a relationship lesson</button>
-      <button class="btn ghost" type="button" data-go="download">Use it with your AI</button>
+      <button class="btn primary" type="button" data-go="download">Ask what to say</button>
+      <button class="btn ghost" type="button" data-go="upload">Share a lesson</button>
     </div>
-    <p class="small challenge"><button class="linkbtn" type="button" data-go="campuses">Campus challenge: which campus gives the best dating advice?</button></p>
+    <p class="small challenge"><button class="linkbtn" type="button" data-go="memories">Read every lesson and where it came from</button> · <button class="linkbtn" type="button" data-go="campuses">Campus challenge</button></p>
   </div>
 </section>
 
@@ -251,18 +273,18 @@ fieldset.agreements[hidden]{display:none}
   </div>
 </section>
 
-<section id="download" class="view" aria-label="Use it">
+<section id="download" class="view" aria-label="Ask">
   <div class="card">
-    <p class="k">Use it</p>
-    <h2>Ask what others learned.</h2>
-    <p class="sub">Type what is on your mind and the closest lessons show up. The search runs in your browser, so nothing you type is sent anywhere.</p>
-    <form class="ask" id="ask" role="search">
-      <label class="sr" for="q">What do you want advice on?</label>
-      <input id="q" type="search" placeholder="For example: what to text after a first date" autocomplete="off" enterkeyhint="search">
-      <button class="btn ghost" type="submit">Ask</button>
+    <p class="k">Ask</p>
+    <h2>What should I say?</h2>
+    <p class="sub">Describe the moment you are in. The page finds what others learned in the same spot. It runs in your browser, so nothing you type is sent anywhere.</p>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <form class="ask" id="ask">
+      <label class="sr" for="q">What is going on?</label>
+      <input id="q" type="text" placeholder="For example: we keep arguing about plans" autocomplete="off" enterkeyhint="send">
+      <button class="btn ghost" type="submit">Send</button>
     </form>
-    <p class="try" id="try">Try: <button type="button">first date</button><button type="button">after a fight</button><button type="button">saying no</button><button type="button">texting back</button></p>
-    <div class="answers" id="answers" aria-live="polite"></div>
+    <p class="try" id="try">Try: <button type="button">after a first date</button><button type="button">we keep arguing</button><button type="button">my partner lied to me</button><button type="button">how to break up kindly</button></p>
     <div class="take">
       <p class="k">Take it into your AI</p>
       <div class="actions"><button class="btn primary" type="button" id="copyAI">Copy for your AI</button><button class="btn ghost" type="button" id="dlMain">Download for your AI</button></div>
@@ -270,10 +292,32 @@ fieldset.agreements[hidden]{display:none}
       <ol class="install">
         <li><b>Copy</b><span>Copy every lesson with a short note for your AI. On a laptop, you can download the file instead.</span></li>
         <li><b>Paste</b><span>Start a new chat in ChatGPT, Claude or Gemini and paste it in, or add it to a project’s instructions.</span></li>
-        <li><b>Ask</b><span>Ask your dating question. Your AI now has advice from real people to weigh.</span></li>
+        <li><b>Ask</b><span>Describe your situation. Your AI now has lessons from real relationships to weigh.</span></li>
       </ol>
       <p class="formats">More formats: <button data-ex="memory" type="button">Original .memory</button>·<button data-ex="jsonl" type="button">JSONL with vectors</button>·<button data-ex="csv" type="button">CSV</button></p>
     </div>
+  </div>
+</section>
+
+<section id="memories" class="view" aria-label="Memories">
+  <div class="card">
+    <p class="k">Memories</p>
+    <h2>Every lesson, and where it came from.</h2>
+    <p class="sub">Each lesson is short, general advice with no person in it. Nothing here is copied from anyone’s private story.</p>
+    <div class="sources">
+      <div><b>Shared on RelationshipKB</b>Written by people who chose to share them here, checked by the bot and approved by a person. Public domain, CC0.</div>
+      <div><b>Social Chemistry 101</b>Rules of thumb that paid crowd workers wrote for a public research dataset (Forbes et al., EMNLP 2020). CC BY-SA 4.0. <a href="https://github.com/sensein/RelationshipKB/tree/main/seed/social-chem-101" target="_blank" rel="noopener">How they were picked</a>.</div>
+    </div>
+    <div class="mtools">
+      <label class="sr" for="mf">Filter the lessons</label>
+      <input id="mf" type="search" placeholder="Filter, for example: trust" autocomplete="off">
+      <button class="src" type="button" data-src="all" aria-pressed="true">All</button>
+      <button class="src" type="button" data-src="core" aria-pressed="false">Shared here</button>
+      <button class="src" type="button" data-src="seed" aria-pressed="false">Social Chemistry 101</button>
+    </div>
+    <p class="small" id="mcount" aria-live="polite">Loading the lessons…</p>
+    <div class="mlist" id="mlist"></div>
+    <p><button class="linkbtn small" type="button" id="mmore" hidden>Show more</button></p>
   </div>
 </section>
 
@@ -304,7 +348,7 @@ fieldset.agreements[hidden]{display:none}
       <div><b>Review</b><p>The bot checks every lesson again and answers on the issue. A maintainer reads every word and approves it.</p></div>
       <div><b>Join</b><p>The lesson is added and the shared memory is rebuilt. Each lesson becomes a neuron near the ones whose words it shares.</p></div>
     </div>
-    <div class="never">No accounts, cookies or analytics. The page reads global.memory from GitHub, and nothing you write leaves your browser until you press Send. Code under MIT; every memory in the public domain under CC0 1.0. <a href="https://github.com/sensein/RelationshipKB#readme" target="_blank" rel="noopener">Read how it works</a>.</div>
+    <div class="never">No accounts, cookies or analytics. The page reads global.memory from GitHub, and nothing you write leaves your browser until you press Send. Code under MIT. Lessons shared here are in the public domain under CC0 1.0; the Social Chemistry 101 lessons are under CC BY-SA 4.0. <a href="https://github.com/sensein/RelationshipKB#readme" target="_blank" rel="noopener">Read how it works</a>.</div>
   </div>
 </section>
 
@@ -334,6 +378,7 @@ import RULES from "./web/rules.js";
 
 const REPO="https://github.com/sensein/RelationshipKB";
 const DATA="https://raw.githubusercontent.com/sensein/RelationshipKB/main/global.memory"; // always the latest build
+const SEED_DATA="https://raw.githubusercontent.com/sensein/RelationshipKB/main/seed/social-chem-101/global.memory"; // the CC BY-SA seed, kept apart from the CC0 file
 const CAMPUS_DATA="https://raw.githubusercontent.com/sensein/RelationshipKB/main/campuses.json"; // the campus challenge
 const FORM=REPO+"/issues/new?template=add-memories.yml"; // the issue form the bot reads
 const RELAY_URL=""; // the relay in web/relay.js: set it to send with no GitHub account (web/README.md says how)
@@ -343,7 +388,7 @@ const $=s=>document.querySelector(s);
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==="class")e.className=v;else if(x==="text")e.textContent=v;else e.setAttribute(x,v);}k.forEach(c=>e.append(c));return e;};
 
 // ---------- pages ----------
-const PAGES=["home","upload","download","campuses","about","stats"];
+const PAGES=["home","upload","download","memories","campuses","about","stats"];
 function go(p,push=true){if(!PAGES.includes(p))p="home";
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id===p));
   document.querySelectorAll("header nav button").forEach(b=>b.dataset.go===p?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
@@ -351,6 +396,7 @@ function go(p,push=true){if(!PAGES.includes(p))p="home";
   if(push)history.replaceState(null,"","#"+p);
   if(p==="stats")stats();
   if(p==="campuses")board();
+  if(p==="memories")memories();
   const f=document.querySelector(`#${p} h1, #${p} h2`);if(f&&p!=="home"){f.setAttribute("tabindex","-1");f.focus({preventScroll:true});}
 }
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -363,6 +409,15 @@ async function loadData(){
   const g=read(new Uint8Array(await r.arrayBuffer()));
   D={...g,vec:g.vector};
 }
+// the seed lessons from Social Chemistry 101 (CC BY-SA 4.0): their own file, so they never mix into the CC0 one
+let S=null;
+async function loadSeed(){
+  const r=await fetch(SEED_DATA,{cache:"no-cache"});if(!r.ok)throw new Error(`GitHub answered ${r.status}`);
+  const g=read(new Uint8Array(await r.arrayBuffer()));
+  S={...g,vec:g.vector};
+}
+const SOURCES={core:"Shared on RelationshipKB · CC0",seed:"Social Chemistry 101 · CC BY-SA 4.0"};
+const all=()=>[...(D?D.records.map(r=>({r,src:"core"})):[]),...(S?S.records.map(r=>({r,src:"seed"})):[])];
 
 // the campus challenge: the campuses, and the campus of each approved lesson; a link such as ?campus=mit picks one
 let C={campuses:{},lessons:{}},campus=(new URLSearchParams(location.search).get("campus")||"").toLowerCase();
@@ -405,16 +460,18 @@ function place(){
   const G=W<760?70:150;
   const ghosts=Array.from({length:G},()=>{const[bx,by]=toScr(brainPt());return{bx,by,z:.2+Math.random()*.3,h:HUES[Math.random()*4|0],ph:Math.random()*6.3,ghost:true};});
   let real=[];
-  if(D){const a=D.k>=3?1:0,b=D.k>=3?2:1;
-    const xs=D.records.map((_,i)=>D.vec(i)[a]),ys=D.records.map((_,i)=>D.vec(i)[b]);
+  const LIMIT=W<760?50:120; // a sample of the seed, so the mind stays light
+  [[D,"core"],[S,"seed"]].forEach(([g,src])=>{if(!g||!g.records.length)return;const a=g.k>=3?1:0,b=g.k>=3?2:1;
+    let idx=g.records.map((_,i)=>i);if(idx.length>LIMIT){const step=idx.length/LIMIT;idx=Array.from({length:LIMIT},(_,j)=>Math.floor(j*step));}
+    const xs=idx.map(i=>g.vec(i)[a]),ys=idx.map(i=>g.vec(i)[b]);
     const nx=v=>(v-Math.min(...xs))/((Math.max(...xs)-Math.min(...xs))||1),ny=v=>(v-Math.min(...ys))/((Math.max(...ys)-Math.min(...ys))||1);
-    real=D.records.map((r,i)=>{const v=D.vec(i);let p=[(nx(v[a])-.5)*1.4,(ny(v[b])-.5)*.9-.05];if(!inBrain(...p))p=[p[0]*.7,p[1]*.7];const[bx,by]=toScr(p);
-      return{bx,by,z:.9,h:HUES[i%4],ph:Math.random()*6.3,r,i};});}
+    idx.forEach((i,j)=>{const v=g.vec(i);let p=[(nx(v[a])-.5)*1.4,(ny(v[b])-.5)*.9-.05];if(!inBrain(...p))p=[p[0]*.7,p[1]*.7];if(!inBrain(...p))p=brainPt();const[bx,by]=toScr(p);
+      real.push({bx,by,z:src==="core"?.9:.6,h:HUES[(real.length)%4],ph:Math.random()*6.3,r:g.records[i],i,g});});});
   stars=[...real,...ghosts];signals=[];arrivals=[];hover=-1; // a resize or new data makes new links, so old signals have nowhere to go
   stars.forEach(s=>{s.den=[];const k=s.ghost?4:7;for(let j=0;j<k;j++)branch(0,0,j/k*6.28+Math.random()*.5,(s.ghost?14:30)*s.z*(0.8+Math.random()*.5)*(W<760?.7:1),0,s.den);});
   links=[];const seen=new Set();
   stars.forEach((s,i)=>{let cand;
-    if(!s.ghost&&D){const v=D.vec(s.i);cand=real.filter(o=>o!==s).map(o=>{const w=D.vec(o.i);let d=0;for(let q=0;q<D.k;q++)d+=v[q]*w[q];return[stars.indexOf(o),-d];}).slice(0);
+    if(!s.ghost){const v=s.g.vec(s.i);cand=real.filter(o=>o!==s&&o.g===s.g).map(o=>{const w=o.g.vec(o.i);let d=0;for(let q=0;q<s.g.k;q++)d+=v[q]*w[q];return[stars.indexOf(o),-d];});
       cand.sort((p,q)=>p[1]-q[1]);cand=cand.slice(0,2).concat(stars.map((o,j)=>[j,Math.hypot(o.bx-s.bx,o.by-s.by)]).filter(x=>stars[x[0]].ghost).sort((p,q)=>p[1]-q[1]).slice(0,3));}
     else cand=stars.map((o,j)=>[j,Math.hypot(o.bx-s.bx,o.by-s.by)]).filter(x=>x[0]!==i).sort((p,q)=>p[1]-q[1]).slice(0,3);
     cand.forEach(([j])=>{const key=Math.min(i,j)+"-"+Math.max(i,j);if(seen.has(key))return;seen.add(key);
@@ -473,7 +530,7 @@ const VOICE_TAGS=["a relationship lesson","learned with someone","shared, withou
 let vi=0;
 function voice(){
   if(!D||paused||document.hidden||reduced||!stars.length)return;
-  const real=stars.filter(s=>!s.ghost);const s=real[vi%real.length],r=s.r;vi++;
+  const real=stars.filter(s=>!s.ghost);if(!real.length)return;const s=real[vi%real.length],r=s.r;vi++;
   const p=s._p||[s.bx,s.by];
   const v=el("div",{class:"voice"},document.createTextNode(`“${r.text}”`),el("small",{text:VOICE_TAGS[vi%VOICE_TAGS.length]}));
   const minL=W<760?16:Math.max(16,($(".intro").getBoundingClientRect().right||0)+24);const left=Math.max(minL,Math.min(W-280,p[0]+(p[0]>B.x?20:-280))),top=Math.max(70,Math.min(H-120,p[1]-20));
@@ -550,7 +607,7 @@ async function check(){
     if(m.state==="left")f.append(chip(m.note,"amber"));
     if(m.state==="good")f.append(chip("passes the automatic checks","ok"));
     if(/\?\s*$/.test(m.clean.text)){const c=chip("This reads like a question. A lesson is advice for others. To get advice, ","quiet");
-      const b=el("button",{type:"button",class:"linkbtn",text:"ask on Use it"});b.onclick=()=>{$("#q").value=m.clean.text;go("download");ask(m.clean.text);};c.append(b);f.append(c);}}
+      const b=el("button",{type:"button",class:"linkbtn",text:"ask about it on Ask"});b.onclick=()=>{$("#q").value=m.clean.text;go("download");ask(m.clean.text);};c.append(b);f.append(c);}}
   const bad=mems.some(m=>m.state==="bad");
   ready=plan.send.length>0&&!bad&&!half&&!plan.errors.length;
   gate();
@@ -653,7 +710,8 @@ $("#again").onclick=()=>{mems=[blank()];boxes.forEach(b=>b.checked=false);$("#fi
 function save(name,data,type){const u=URL.createObjectURL(new Blob([data],{type}));const a=el("a",{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}
 const notYet=()=>{$("#copied").className="small amber";$("#copied").textContent="The lessons are still loading. Try again in a moment.";};
 // the file for an AI is the registry's own Markdown export, which tells the AI to treat each lesson as advice
-const forAI=()=>D?save("relationshipkb-ai.md",exportAs(D,"markdown"),"text/markdown"):notYet();
+const CREDIT="\n\nSome lessons are adapted from Social Chemistry 101 (Forbes et al., EMNLP 2020), under CC BY-SA 4.0.";
+const forAI=()=>D?save("relationshipkb-ai.md",exportAs(D,"markdown")+(S?"\n## Seed lessons from Social Chemistry 101\n\n"+S.records.map(r=>`- **${r.title}**: ${r.text}\n`).join("")+CREDIT.trim()+"\n":""),"text/markdown"):notYet();
 $("#dlMain").onclick=forAI;
 // on a phone, copying is easier than a file: the same lessons, after a short note that says what they are
 const NOTE="These are short, de-identified relationship lessons that real people shared through RelationshipKB. "
@@ -665,16 +723,78 @@ async function copy(text,where,said){
     if(!ok){where.className="small amber";where.textContent="This browser did not let the page copy. Use Download for your AI instead.";return;}}
   where.className="small ok";where.textContent=said;}
 const forChat=records=>NOTE+exportAs({records},"markdown");
-$("#copyAI").onclick=()=>D?copy(forChat(D.records),$("#copied"),`Copied ${D.records.length} lessons. Paste them into a new chat with your AI, then ask your question.`):notYet();
-// ask: the closest lessons to a question, found in the browser with the registry's own embedding layer
-function ask(q){const out=$("#answers");out.textContent="";q=q.trim();if(!q)return;
-  if(!D){out.append(el("p",{class:"small amber",text:"The lessons are still loading. Try again in a moment."}));return;}
-  const hits=search(D,q,3);
-  if(!hits.length){const b=el("button",{class:"linkbtn",type:"button",text:"Share one"});b.onclick=()=>go("upload");
-    out.append(el("p",{class:"small"},document.createTextNode("No lesson uses those words yet. Know something that would help? "),b));return;}
-  hits.forEach(([,r])=>{const from=C.campuses[C.lessons[r.id]];out.append(el("div",{class:"answer"},el("b",{text:r.title}),document.createTextNode(r.text),...(from?[el("small",{text:from})]:[])));});}
-$("#ask").onsubmit=e=>{e.preventDefault();ask($("#q").value);};
-$("#try").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("#q").value=b.textContent;ask(b.textContent);});
+$("#copyAI").onclick=()=>D?copy(forChat([...D.records,...(S?S.records:[])])+(S?CREDIT.trim()+"\n":""),$("#copied"),`Copied ${D.records.length+(S?S.records.length:0)} lessons. Paste them into a new chat with your AI, then describe your situation.`):notYet();
+// ask: a chat that finds the lessons closest to a situation, in the browser. It blends the registry's own embedding
+// search with a keyword score that knows word endings and a few everyday synonyms, so "we keep fighting" finds
+// lessons about arguing and talking. Nothing typed leaves the page.
+const STOP=new Set("a an the and or but if so to of in on at for with about from by as is are was were be been being am do does did have has had i me my we our us you your he she they them their it its this that what how why when where who which should would could can will just really keep kept get got very too not no after before then like want know think going up".split(" "));
+const stem=w=>w.replace(/'s$/,"").replace(/(ies)$/,"y").replace(/(ing|ed|es|s)$/,m=>w.length>4?"":m);
+const SYN={fight:"argue argument conflict calm talk communicate",fought:"argue argument conflict",argument:"argue fight conflict calm",argu:"argue fight calm talk",
+  conflict:"argue fight compromise",text:"talk call communicate date",messag:"talk call communicate",reply:"talk call communicate",phone:"call talk",
+  ghost:"break communicate honest",sorry:"apologize forgive",apolog:"apologize forgive mistake",forgiv:"forgive apologize",jealou:"jealous trust",
+  cheat:"cheat trust honest faithful",lie:"lie honest trust",li:"lie honest trust",lied:"lie honest trust",trust:"trust honest",breakup:"break end",
+  dump:"break end",leav:"break end leave",end:"break end",divorc:"divorce marriage spouse",marri:"marriage spouse husband wife",husband:"spouse marriage",
+  wife:"spouse marriage",boyfriend:"partner",girlfriend:"partner",partner:"partner significant",hurt:"upset feelings respect",upset:"upset feelings",
+  sad:"upset feelings support",unhappy:"feelings upset tell honest",lonely:"time attention feelings",angry:"upset calm",mad:"upset calm",ignor:"attention respect listen",listen:"listen communicate",space:"space boundaries",
+  boundari:"boundaries respect",privat:"privacy boundaries",birthday:"birthday surprise gift",anniversari:"anniversary remember",gift:"gift surprise",
+  kind:"kind respect",kindly:"kind respect honest",plan:"plans time",busy:"time plans",time:"time plans",
+  famili:"family",friend:"friends",ex:"ex",crush:"crush feelings honest",flirt:"flirt faithful respect",chore:"chores help share"};
+const terms=text=>tokenize(text).filter(w=>!STOP.has(w)).map(stem).filter(Boolean);
+let IX=null; // a small index over every lesson, made once both files have loaded
+function index(){const docs=all().map(x=>({...x,t:terms(x.r.title+" "+x.r.title+" "+x.r.text)}));const df=new Map();
+  docs.forEach(d=>new Set(d.t).forEach(w=>df.set(w,(df.get(w)||0)+1)));
+  IX={docs,df,n:docs.length,avg:docs.reduce((s,d)=>s+d.t.length,0)/(docs.length||1)};}
+function rank(q,limit=3){if(!IX||IX.n!==all().length)index();
+  const base=terms(q),want=new Map();base.forEach(w=>{want.set(w,1);(SYN[w]||"").split(" ").filter(Boolean).map(stem).forEach(x=>{if(!want.has(x))want.set(x,.6);});});
+  if(!want.size)return[];
+  const emb=new Map();[[D,"core"],[S,"seed"]].forEach(([g,src])=>{if(g)search(g,q,40).forEach(([sc,r])=>emb.set(src+r.id,sc));});
+  const scored=IX.docs.map(d=>{let bm=0;const tf=new Map();d.t.forEach(w=>tf.set(w,(tf.get(w)||0)+1));
+    let hit=0;base.forEach(w=>{if(tf.has(w)||(SYN[w]||"").split(" ").some(x=>x&&tf.has(stem(x))))hit++;});
+    for(const[w,wt]of want){const f=tf.get(w);if(!f)continue;const idf=Math.log(1+(IX.n-IX.df.get(w)+.5)/(IX.df.get(w)+.5));
+      bm+=wt*idf*f*2.2/(f+1.2*(.25+.75*d.t.length/IX.avg));}
+    return[(bm+3*(emb.get(d.src+d.r.id)||0))*(.4+.6*hit/(base.length||1)),d];}).filter(([sc])=>sc>.6).sort((a,b)=>b[0]-a[0]);
+  const seen=new Set(),out=[];for(const[sc,d]of scored){const k=d.r.title.toLowerCase();if(seen.has(k))continue;seen.add(k);out.push(d);if(out.length>=limit)break;}
+  return out;}
+const lesson=(r,src)=>el("div",{class:"answer"+(src==="seed"?" seed":"")},el("b",{text:r.title}),document.createTextNode(r.text),
+  el("small",{text:src==="core"&&C.campuses[C.lessons[r.id]]?`${SOURCES.core} · ${C.campuses[C.lessons[r.id]]}`:SOURCES[src]}));
+const chat=$("#chat");
+const say_=(who,...kids)=>{const m=el("div",{class:"msg "+who},...kids);chat.append(m);chat.scrollTop=chat.scrollHeight;return m;};
+const para=t=>el("p",{text:t});
+const HELP="Tell me what is going on, in a sentence or two. For example: \u201cWe keep arguing about plans\u201d or \u201cWhat do I say after a first date?\u201d";
+say_("bot",para(HELP));
+const OPENERS=["Here is what people have learned in moments like this:","Others in the same spot found this helps:","A few lessons that fit:"];
+let turns=0;
+function ask(q){q=q.trim();if(!q)return;say_("me",document.createTextNode(q));
+  if(!D&&!S){say_("bot",para("The lessons are still loading. Try again in a moment."));return;}
+  if(HURT.test(q)){const m=say_("bot",para("If someone is hurting you or you feel unsafe, it is not your fault, and you deserve support."));
+    m.append(el("p",{},document.createTextNode("In the US, the National Domestic Violence Hotline is free and confidential, day and night: call 1-800-799-7233, text START to 88788, or chat at "),
+      el("a",{href:"https://www.thehotline.org/",target:"_blank",rel:"noopener",text:"thehotline.org"}),document.createTextNode(". In an emergency, call 911.")));}
+  const hits=rank(q,3);
+  if(!hits.length){const b=el("button",{class:"linkbtn",type:"button",text:"Share a lesson about it"});b.onclick=()=>go("upload");
+    say_("bot",para("No lesson fits those words yet. Try saying it another way, with words like partner, argue, trust or date."),b);return;}
+  const m=say_("bot",para(OPENERS[turns++%OPENERS.length]),...hits.map(d=>lesson(d.r,d.src)));
+  const c=el("button",{class:"linkbtn",type:"button",text:"Want words for it? Copy this for your AI"}),note=el("p",{class:"small ok","aria-live":"polite"});
+  c.onclick=()=>copy(`I am in this situation: ${q}\n\nHere are lessons from real relationships, shared through RelationshipKB:\n`
+    +hits.map(d=>`- ${d.r.title}: ${d.r.text}`).join("\n")
+    +`\n\nUsing them as background, suggest two or three short, kind things I could say, in my own voice.${hits.some(d=>d.src==="seed")?CREDIT:""}\n`,note,"Copied. Paste it into a new chat with your AI.");
+  m.append(c,note);}
+$("#ask").onsubmit=e=>{e.preventDefault();ask($("#q").value);$("#q").value="";};
+$("#try").querySelectorAll("button").forEach(b=>b.onclick=()=>ask(b.textContent));
+
+// ---------- memories: every lesson, and where it came from ----------
+let mSrc="all",mShown=60;
+function memories(){const list=$("#mlist"),f=$("#mf").value.trim().toLowerCase();
+  if(!D&&!S){$("#mcount").textContent="Loading the lessons\u2026";return;}
+  const rows=all().filter(x=>(mSrc==="all"||x.src===mSrc)&&(!f||(x.r.title+" "+x.r.text).toLowerCase().includes(f)))
+    .sort((a,b)=>a.src===b.src?a.r.title.localeCompare(b.r.title):a.src==="seed"?-1:1);
+  const n=c=>all().filter(x=>x.src===c).length;
+  $("#mcount").textContent=`${rows.length} of ${all().length} lessons \u00b7 ${n("core")} shared here, ${n("seed")} from Social Chemistry 101`;
+  list.textContent="";rows.slice(0,mShown).forEach(x=>list.append(lesson(x.r,x.src)));
+  $("#mmore").hidden=rows.length<=mShown;$("#mmore").textContent=`Show more (${rows.length-mShown} left)`;}
+$("#mf").oninput=()=>{mShown=60;memories();};
+$("#mmore").onclick=()=>{mShown+=120;memories();};
+document.querySelectorAll(".src").forEach(b=>b.onclick=()=>{mSrc=b.dataset.src;mShown=60;
+  document.querySelectorAll(".src").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));memories();});
 
 // ---------- campus challenge ----------
 let picked="";
@@ -711,12 +831,14 @@ async function stats(){if(!D||statsDone)return;statsDone=true;
   const freq={};D.records.forEach(r=>new Set(tokenize(r.text)).forEach(w=>freq[w]=(freq[w]||0)+1)); // in how many memories
   const w=$("#words");D.vocab.forEach(v=>w.append(el("span",{class:(freq[v]||0)>=3?"big":(freq[v]||0)>=2?"mid":"",text:v})));
   const{ok,total}=await checksums(D);
+  if(S)$("#words").after(el("p",{class:"small",text:`These numbers are for global.memory, the CC0 file. The ${S.records.length} seed lessons from Social Chemistry 101 live in their own file, seed/social-chem-101/global.memory.`}));
   $("#verify").textContent=ok===total?`${ok} of ${total} fingerprints match: this is the registry's file, unchanged.`:`Only ${ok} of ${total} fingerprints match: this file is damaged. Reload the page.`;}
 
 // ---------- boot ----------
 size();requestAnimationFrame(loop);render();go(location.hash.slice(1)||"home",false);
 loadCampuses().catch(()=>board());
-loadData().then(()=>{size();check();board();if($("#stats").classList.contains("on"))stats();setTimeout(voice,1500);setInterval(voice,3800);})
+loadSeed().then(()=>{size();memories();}).catch(()=>{});
+loadData().then(()=>{size();check();board();memories();if($("#stats").classList.contains("on"))stats();setTimeout(voice,1500);setInterval(voice,3800);})
   .catch(()=>{$(".lede").textContent="The shared memory did not load. Check your connection and reload.";$("#verify").textContent="The shared memory did not load.";});
 </script>
 </body>
