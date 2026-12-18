@@ -1,0 +1,18 @@
+The lessons in this folder (memories/ and global.memory) are adapted from the
+Social-Chem-101 dataset by Maxwell Forbes, Jena D. Hwang, Vered Shwartz,
+Maarten Sap and Yejin Choi (Allen Institute for AI and University of
+Washington), released under the Creative Commons Attribution-ShareAlike 4.0
+International license (CC BY-SA 4.0).
+
+This adaptation is also released under CC BY-SA 4.0:
+https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+Changes: rules of thumb were filtered to romantic relationships and dating,
+lightly cleaned (spacing, capitalization, end punctuation), given short
+titles, and indexed into global.memory. See README.md and tools/.
+
+This folder is not CC0. The rest of RelationshipKB is CC0. Keep the two apart:
+do not copy these lessons into the top-level memories/ folder.
+
+The scripts in tools/ are released under the same license as the rest of
+this repository.
