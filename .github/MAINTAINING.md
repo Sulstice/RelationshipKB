@@ -11,14 +11,6 @@ The details behind the [README](../README.md): how to approve and take down memo
 - To run the web page and its relay, follow [`web/README.md`](../web/README.md).
 - To work by hand, run `check`, `build` and `verify`. `build` and `verify` need numpy: `pip install numpy`.
 
-## The campus challenge
-
-- `campuses.json` lists the campuses taking part, as `"id": "Name"`, such as `"mit": "MIT"`. To add a campus, add a line and push. Use a large campus: a small one says more about who wrote a lesson.
-- The issue form has an optional Campus field. The bot accepts the id or the name, and its reply says which campus the memories will count for. The `approved` label approves the memories and their campus together, so if someone changes the campus later, the bot asks you to approve again.
-- When the bot adds the memories, it records each one's campus in `campuses.json`, under the memory's id. Nothing else about the contributor is stored.
-- A campus that is not in the list counts for nothing. The bot says so in its reply. If you add the campus, edit the issue so the bot checks it again.
-- The web page and the README stats count only memories that are still in `global.memory`. After you take a memory down, `check` warns about its leftover line in `campuses.json`; delete that line.
-
 ## Taking a memory down
 
 - Turn on private vulnerability reporting (Settings, then Security), so people can report a memory without making it more visible.
@@ -34,7 +26,6 @@ The details behind the [README](../README.md): how to approve and take down memo
 | The memories offered | everyone, in the issue, its edit history, the bot's replies and `global.memory`, including any the bot refuses |
 | The contributor's GitHub account | from the issue form, and from the web page without the relay, everyone, on the issue; through the relay, no one, because the bot opens the issue, unless the contributor later comments on it or subscribes to it |
 | The contributor's network address | GitHub, which serves the web page and `global.memory`, as for any GitHub page; through the relay, the relay too, for its rate limit only; it keeps and logs nothing |
-| The campus a contributor picks | everyone, in the issue and in `campuses.json`, next to the memory's id |
 | The commits | everyone; the bot makes them under its own name, so no commit names a contributor |
 | `global.memory` | everyone; the build adds no account, name, email or file name |
 
@@ -85,7 +76,6 @@ The README's numbers come from `global.memory` and `memories/`, and the bot refr
 ```text
 memories/                      the accepted memory files, one per issue
 global.memory                  the memory base, rebuilt from memories/
-campuses.json                  the campus challenge: the campuses, and the campus of each memory that names one
 index.html                     the web page, published at https://sensein.github.io/RelationshipKB/
 .github/memory.py              the one script: check, intake, build, verify, search, export, embed, rules, stats, test
 .github/ISSUE_TEMPLATE/        the Add memories form

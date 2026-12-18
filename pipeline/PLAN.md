@@ -11,7 +11,7 @@ RelationshipKB takes nothing from social media or forums. Every lesson comes fro
 | The RelationshipKB site | lessons people share on purpose | CC0, by their consent | lessons, as now |
 | A consented study | people or couples donate a lesson, an argument or a transcript through an IRB-approved form | whatever the consent says; ask for CC0 | lessons; the cleanest source of real arguments |
 | Social Chemistry 101 (AI2) | short rules of thumb about social situations, written by paid crowd workers | CC BY-SA 4.0 | done: 380 lessons in `seed/social-chem-101/`, its own CC BY-SA shard; not CC0 |
-| Public-domain plays and stories | arguments between couples in works published before 1931, such as Ibsen's A Doll's House | public domain | a person writes a modern lesson from each argument; kept in its own folder, marked as from fiction |
+| Public-domain plays, songs and films | arguments between couples in works published before 1931, and films whose copyright lapsed | public domain | done: 45 lessons in `seed/stage-and-song/`, written in plain words with no lines copied, each linked to its work; more can follow |
 | Counsel Chat | licensed therapists answering questions, some about relationships | not confirmed; check the original | only once the license is known |
 | ESConv, EmpatheticDialogues | crowd workers acting out support conversations | non-commercial (CC BY-NC) | testing and evaluation only |
 | Couple conversation corpora in research archives | recorded conversations, such as TalkBank's CallHome | research use under each archive's terms | testing only, unless the archive allows more |
